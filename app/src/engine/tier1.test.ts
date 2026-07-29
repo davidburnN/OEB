@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import cases from '../fixtures/tier1-cases.json'
+import { evaluateTier1 } from './tier1'
+import { DEFAULT_POLICY_DATA } from '../data/defaults'
+
+describe('Tier I engine vs §9.1 cases', () => {
+  for (const c of cases) {
+    it(`${c.id} ${c.substance_name}`, () => {
+      const result = evaluateTier1(
+        {
+          item_no: c.id,
+          substance_name: c.substance_name,
+          cas_rn: c.cas_rn,
+          h_statements: c.h_statements,
+        },
+        DEFAULT_POLICY_DATA,
+      )
+
+      expect(result.result_type).toBe(c.expected.result_type)
+
+      if (c.expected.result_type === 'pel_reference') {
+        expect(result.message).toContain('勞工作業場所容許暴露標準')
+        expect(result.show_pel_link).toBe(true)
+      }
+
+      if (c.expected.result_type === 'missing_h') {
+        expect(result.message).toContain('缺少 H statement')
+      }
+
+      if (c.expected.result_type === 'not_applicable') {
+        expect(result.message).toContain('不適用 OEB Tier I')
+        expect(result.show_gestis_link).toBe(true)
+      }
+
+      if (c.expected.result_type === 'band') {
+        expect(result.tier1_band).toBe(c.expected.tier1_band)
+        expect(result.band_display).toBeTruthy()
+        if (c.expected.show_gestis) {
+          expect(result.show_gestis_link).toBe(true)
+        }
+      }
+    })
+  }
+})

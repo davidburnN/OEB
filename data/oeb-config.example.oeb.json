@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "type": "oeb-config-bundle",
+  "appVersionMin": "0.1.0",
+  "exportedAt": "2026-07-29T00:00:00.000Z",
+  "settings": {
+    "language": "zh-TW",
+    "unit": "both",
+    "largeText": false
+  },
+  "policy": {
+    "mappingVersion": "example-2026-07-29",
+    "excludedCodesVersion": "example-2026-07-29",
+    "pelTwCasVersion": "example-2026-07-29"
+  },
+  "data": {
+    "tier1Mapping": [
+      {
+        "h_code": "H302",
+        "ghs_category": "Acute Tox. Oral Cat.4",
+        "health_endpoint": "急性毒性",
+        "assigned_band": "C"
+      },
+      {
+        "h_code": "H314",
+        "ghs_category": "Skin Corr. Cat.1",
+        "health_endpoint": "皮膚腐蝕／刺激",
+        "assigned_band": "E"
+      },
+      {
+        "h_code": "H318",
+        "ghs_category": "Eye Dam. Cat.1",
+        "health_endpoint": "嚴重眼損傷／刺激",
+        "assigned_band": "E"
+      },
+      {
+        "h_code": "H319",
+        "ghs_category": "Eye Irrit. Cat.2",
+        "health_endpoint": "嚴重眼損傷／刺激",
+        "assigned_band": "C"
+      },
+      {
+        "h_code": "H332",
+        "ghs_category": "Acute Tox. Inhalation Cat.4",
+        "health_endpoint": "急性毒性",
+        "assigned_band": "C"
+      }
+    ],
+    "excludedHCodes": ["H303", "H304", "H305", "H313", "H316", "H320", "H333", "H336", "H362"],
+    "pelTwCasList": ["64-19-7", "67-56-1", "108-88-3"]
+  }
+}

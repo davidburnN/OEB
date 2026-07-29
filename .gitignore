@@ -1,0 +1,18 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Node
+node_modules/
+app/node_modules/
+app/dist/
+*.local
+
+# Actual policy data (keep examples in repo)
+data/tier1-mapping.json
+data/pel-tw-cas.json
+
+# Env
+.env
+.env.*

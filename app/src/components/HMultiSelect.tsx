@@ -1,0 +1,151 @@
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react'
+import { createPortal } from 'react-dom'
+
+interface Props {
+  value: string[]
+  options: string[]
+  onChange: (next: string[]) => void
+  ariaLabel?: string
+}
+
+function panelPosition(trigger: HTMLElement): CSSProperties {
+  const rect = trigger.getBoundingClientRect()
+  const width = Math.max(rect.width, 280)
+  const left = Math.min(rect.left, window.innerWidth - width - 8)
+  const spaceBelow = window.innerHeight - rect.bottom
+  const openUp = spaceBelow < 220 && rect.top > spaceBelow
+  return {
+    position: 'fixed',
+    zIndex: 5000,
+    left: Math.max(8, left),
+    width,
+    top: openUp ? undefined : rect.bottom + 4,
+    bottom: openUp ? window.innerHeight - rect.top + 4 : undefined,
+    maxHeight: Math.min(280, openUp ? rect.top - 12 : spaceBelow - 12),
+  }
+}
+
+export function HMultiSelect({ value, options, onChange, ariaLabel }: Props) {
+  const [open, setOpen] = useState(false)
+  const [panelStyle, setPanelStyle] = useState<CSSProperties>({})
+  const rootRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const listId = useId()
+
+  useLayoutEffect(() => {
+    if (!open || !triggerRef.current) return
+    setPanelStyle(panelPosition(triggerRef.current))
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    function onDoc(e: MouseEvent) {
+      const target = e.target as Node
+      if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) return
+      setOpen(false)
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    function onReposition() {
+      if (!triggerRef.current) return
+      setPanelStyle(panelPosition(triggerRef.current))
+    }
+    document.addEventListener('mousedown', onDoc)
+    document.addEventListener('keydown', onKey)
+    window.addEventListener('resize', onReposition)
+    window.addEventListener('scroll', onReposition, true)
+    return () => {
+      document.removeEventListener('mousedown', onDoc)
+      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', onReposition)
+      window.removeEventListener('scroll', onReposition, true)
+    }
+  }, [open])
+
+  function toggle(code: string) {
+    if (code === '無') {
+      onChange(value.includes('無') ? [] : ['無'])
+      return
+    }
+    const withoutNone = value.filter((c) => c !== '無')
+    if (withoutNone.includes(code)) {
+      onChange(withoutNone.filter((c) => c !== code))
+    } else {
+      onChange([...withoutNone, code])
+    }
+  }
+
+  const label =
+    value.length === 0
+      ? '點選 H statement…'
+      : value.includes('無')
+        ? '無'
+        : value.join('; ')
+
+  return (
+    <div className={`h-multi ${open ? 'is-open' : ''}`} ref={rootRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="h-multi-trigger"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-label={ariaLabel}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className={value.length === 0 ? 'is-placeholder' : ''}>{label}</span>
+        <span className="h-multi-caret" aria-hidden>
+          ▾
+        </span>
+      </button>
+      {open
+        ? createPortal(
+            <div
+              ref={panelRef}
+              className="h-multi-panel"
+              id={listId}
+              role="listbox"
+              aria-multiselectable
+              style={panelStyle}
+            >
+              <div className="h-multi-toolbar">
+                <button type="button" className="btn-link" onClick={() => onChange([])}>
+                  清除
+                </button>
+                <button type="button" className="btn-link" onClick={() => setOpen(false)}>
+                  完成
+                </button>
+              </div>
+              <div className="h-multi-grid">
+                {options.map((code) => {
+                  const checked = value.includes(code)
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      role="option"
+                      aria-selected={checked}
+                      className={`h-chip ${checked ? 'is-checked' : ''}`}
+                      onClick={() => toggle(code)}
+                    >
+                      {code}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </div>
+  )
+}

@@ -1,0 +1,105 @@
+[
+  {
+    "id": "C001",
+    "substance_name": "冰醋酸",
+    "cas_rn": "64-19-7",
+    "h_statements": ["H312", "H332", "H303", "H314", "H318"],
+    "expected": { "result_type": "pel_reference" }
+  },
+  {
+    "id": "C002",
+    "substance_name": "正庚烷",
+    "cas_rn": "142-82-5",
+    "h_statements": ["H304", "H316"],
+    "expected": { "result_type": "pel_reference" }
+  },
+  {
+    "id": "C003",
+    "substance_name": "碳酸氫鈉",
+    "cas_rn": "144-55-8",
+    "h_statements": [],
+    "expected": { "result_type": "missing_h" }
+  },
+  {
+    "id": "C004",
+    "substance_name": "甲醇",
+    "cas_rn": "67-56-1",
+    "h_statements": ["H319", "H361", "H372"],
+    "expected": { "result_type": "pel_reference" }
+  },
+  {
+    "id": "C005",
+    "substance_name": "甲苯",
+    "cas_rn": "108-88-3",
+    "h_statements": ["H302", "H304", "H315", "H319", "H373"],
+    "expected": { "result_type": "pel_reference" }
+  },
+  {
+    "id": "C006",
+    "substance_name": "稀硫酸 50%",
+    "cas_rn": "7664-93-9",
+    "h_statements": ["H330", "H303", "H314", "H318"],
+    "expected": { "result_type": "pel_reference" }
+  },
+  {
+    "id": "C007",
+    "substance_name": "液鹼 45%",
+    "cas_rn": "1310-73-2",
+    "h_statements": ["H312", "H314", "H318"],
+    "expected": { "result_type": "pel_reference" }
+  },
+  {
+    "id": "C008",
+    "substance_name": "日本 V2 白土",
+    "cas_rn": "70131-50-9",
+    "h_statements": ["無"],
+    "expected": { "result_type": "not_applicable", "show_gestis": true }
+  },
+  {
+    "id": "C009",
+    "substance_name": "冰醋酸 ACETIC ACID",
+    "cas_rn": "64-19-7",
+    "h_statements": ["H312", "H332", "H303", "H314", "H318"],
+    "expected": { "result_type": "pel_reference" }
+  },
+  {
+    "id": "C0010",
+    "substance_name": "次亞磷酸",
+    "cas_rn": "6303-21-5",
+    "h_statements": ["H314", "H318"],
+    "expected": {
+      "result_type": "band",
+      "tier1_band": "E",
+      "show_gestis": true
+    }
+  },
+  {
+    "id": "C0011",
+    "substance_name": "草酸二乙酯 Diethyl Oxalate",
+    "cas_rn": "95-92-1",
+    "h_statements": ["H302", "H319"],
+    "expected": {
+      "result_type": "band",
+      "tier1_band": "C",
+      "show_gestis": true
+    }
+  },
+  {
+    "id": "C0012",
+    "substance_name": "二甲苯",
+    "cas_rn": "1330-20-7",
+    "h_statements": ["H303", "H304", "H315", "H319", "H373"],
+    "expected": { "result_type": "pel_reference" }
+  },
+  {
+    "id": "C0013",
+    "substance_name": "碳酸鈉（輕質）",
+    "cas_rn": "497-19-8",
+    "h_statements": ["H332", "H303", "H319"],
+    "expected": {
+      "result_type": "band",
+      "tier1_band": "C",
+      "show_gestis": true
+    }
+  }
+]

@@ -1,7 +1,7 @@
 # OEB 職業暴露分級工具 — 需求與架構說明
 
 > **用途**：本文件供專案溝通、需求對齊與開發實作之用。  
-> **版本**：v0.3 · 2026-07-28  
+> **版本**：v0.4 · 2026-07-29  
 > **參考**：NIOSH *Occupational Exposure Banding Process for Chemical Risk Management*（[CDC/NIOSH 2019-132](https://www.cdc.gov/niosh/docs/2019-132/default.html)）
 
 ---
@@ -481,13 +481,29 @@ OEB/
 | 2026-05-16 | v0.1 | 初稿：依 Tier I 說明整理 |
 | 2026-07-07 | v0.2 | 整合 §9 待確認回覆、User Story、計算規則與 13 筆測試案例；定案 GitHub Pages MVP |
 | 2026-07-28 | v0.3 | 新增「設定檔匯入／匯出」章節、Schema v1 與手機/電腦共用設定流程 |
+| 2026-07-29 | v0.4 | 落地 Vite+React MVP：Tier I 引擎、評估/方法/設定頁、PDF 列印、§9.1 測試全過 |
 
 ---
 
-## 15. 下一步
+## 15. 快速開始（MVP 已落地）
 
-1. **建立 JSON 設定檔**：依 Excel Sheet 3／4／5 結構匯出 `tier1-mapping.json`、`pel-tw-cas.json`（可由需求方以其他格式提供，開發方轉 JSON）。  
-2. **實作設定頁**：完成匯入／匯出／版本顯示／恢復預設，並加入格式驗證。  
-3. **實作 Phase 0**：`tests/tier1-cases.json` + 引擎單元測試，確保 §9.1 全過。  
-4. **實作 Phase 1 MVP**：評估表單、結果頁、PDF、GitHub Pages 部署。  
-5. **補齊 §11.1**：免責文案與品牌元素（若需要）。
+```bash
+cd app
+npm install
+npm run dev      # 開發
+npm test         # §9.1 回歸（目前 13/13）
+npm run build    # 產出 dist（離線靜態站）
+```
+
+- 前端：`app/`（Vite + React + TS）
+- 範例設定檔：`data/oeb-config.example.oeb.json`（可於「設定」頁匯入）
+- 測試案例：`tests/tier1-cases.json`
+
+> 內建資料以 §9.1 案例可運作為準；完整映射請之後用設定檔匯入覆蓋。
+
+## 16. 下一步
+
+1. 擴充完整 `tier1-mapping` / PEL CAS，打包成 `.oeb.json` 匯入。  
+2. 部署 `app/dist` 至 GitHub Pages（`base: './'` 已設定）。  
+3. （可選）離線字型自架、Service Worker。  
+4. **補齊 §11.1**：免責文案與品牌元素（若需要）。

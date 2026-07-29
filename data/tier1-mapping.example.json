@@ -1,0 +1,32 @@
+[
+  {
+    "h_code": "H302",
+    "ghs_category": "Acute Tox. Oral Cat.4",
+    "health_endpoint": "急性毒性",
+    "assigned_band": "C"
+  },
+  {
+    "h_code": "H314",
+    "ghs_category": "Skin Corr. Cat.1",
+    "health_endpoint": "皮膚腐蝕／刺激",
+    "assigned_band": "E"
+  },
+  {
+    "h_code": "H318",
+    "ghs_category": "Eye Dam. Cat.1",
+    "health_endpoint": "嚴重眼損傷／刺激",
+    "assigned_band": "E"
+  },
+  {
+    "h_code": "H319",
+    "ghs_category": "Eye Irrit. Cat.2",
+    "health_endpoint": "嚴重眼損傷／刺激",
+    "assigned_band": "C"
+  },
+  {
+    "h_code": "H332",
+    "ghs_category": "Acute Tox. Inhalation Cat.4",
+    "health_endpoint": "急性毒性",
+    "assigned_band": "C"
+  }
+]
