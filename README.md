@@ -1,7 +1,7 @@
 # OEB 職業暴露分級工具 — 需求與架構說明
 
 > **用途**：本文件供專案溝通、需求對齊與開發實作之用。  
-> **版本**：v0.2 · 2026-07-07  
+> **版本**：v0.3 · 2026-07-28  
 > **參考**：NIOSH *Occupational Exposure Banding Process for Chemical Risk Management*（[CDC/NIOSH 2019-132](https://www.cdc.gov/niosh/docs/2019-132/default.html)）
 
 ---
@@ -194,6 +194,7 @@ flowchart TD
 | 登入／協作 | **不需要**（無帳號、無專案／廠區、無多人協作、無歷史紀錄） |
 | PEL 查詢 | **引導開啟官網 + 手動確認**（非自動爬蟲） |
 | 匯出 | **PDF 報告** |
+| 設定檔 | **支援匯入/匯出 JSON**（手動選檔） |
 | 平台 | Web 為主（GitHub Pages）；響應式設計支援桌面與平板 |
 | 離線 | **核心計算可離線**；外部連結需網路 |
 
@@ -247,7 +248,71 @@ flowchart TD
 
 ---
 
-## 6. 網路與外部依賴
+## 6. 設定檔匯入／匯出（單一 HTML）
+
+### 6.1 設定資料分層（建議）
+
+為兼顧單一 HTML 的可攜性與維護性，設定分為 3 層：
+
+1. **內建預設（App Default）**：寫在程式內，保證離線可用。
+2. **使用者偏好（User Settings）**：語言、字級、單位、顯示選項等，預設存於 `localStorage`。
+3. **業務規則資料（Policy/Data Pack）**：`tier1-mapping`、`excluded-h-codes`、`pel-tw-cas`，可由 JSON 檔匯入覆蓋。
+
+### 6.2 設定檔格式（Schema v1）
+
+建議使用單一 JSON 容器（例如副檔名 `.oeb.json`）：
+
+```json
+{
+  "schemaVersion": "1.0",
+  "type": "oeb-config-bundle",
+  "appVersionMin": "0.1.0",
+  "exportedAt": "2026-07-28T14:00:00Z",
+  "settings": {
+    "language": "zh-TW",
+    "unit": "ppm"
+  },
+  "policy": {
+    "mappingVersion": "2026-07-28",
+    "excludedCodesVersion": "2026-07-28",
+    "pelTwCasVersion": "2026-07-28"
+  },
+  "data": {
+    "tier1Mapping": [],
+    "excludedHCodes": [],
+    "pelTwCasList": []
+  }
+}
+```
+
+### 6.3 載入優先順序（避免衝突）
+
+1. 先載入 **內建預設**
+2. 再套用 **localStorage 使用者偏好**
+3. 最後套用 **手動匯入設定檔**（最高優先）
+
+若匯入檔驗證失敗，必須保留前一版可用設定，不中斷主流程。
+
+### 6.4 設定流程（手機／電腦共用）
+
+1. 首次開啟：使用內建預設，立即可計算 Tier I。
+2. 需要客製資料：由「設定」頁點選 **匯入設定檔**，選擇 `.json/.oeb.json`。
+3. 系統驗證：檢查 `schemaVersion`、必要欄位、資料型別、陣列結構。
+4. 驗證通過：套用設定並寫入本機快取（`localStorage`）；提示版本與匯入時間。
+5. 日常備份：由「設定」頁點選 **匯出設定檔**，下載當前有效設定。
+6. 異常回復：提供 **恢復預設** 按鈕，清除本機覆蓋設定並回到內建預設。
+
+### 6.5 UI 與行為需求（MVP）
+
+- 設定頁需顯示：目前 `schemaVersion`、`mappingVersion`、最後匯入時間。
+- 匯入前顯示覆蓋提示（目前版本 vs 新版本）。
+- 匯入失敗時顯示可讀錯誤（缺欄位、格式錯誤、版本不相容）。
+- 匯出檔名建議：`oeb-config-YYYYMMDD-HHmm.oeb.json`。
+- 不支援自動遠端抓檔；採手動匯入，符合離線與法遵需求。
+
+---
+
+## 7. 網路與外部依賴
 
 | 功能 | 是否需網路 | 說明 |
 |------|------------|------|
@@ -266,9 +331,9 @@ flowchart TD
 
 ---
 
-## 7. 資料模型（草案）
+## 8. 資料模型（草案）
 
-### 7.1 單次評估 `Assessment`
+### 8.1 單次評估 `Assessment`
 
 | 欄位 | 類型 | 說明 |
 |------|------|------|
@@ -283,7 +348,7 @@ flowchart TD
 | excluded_codes | string[] | 排除原因 |
 | created_at | datetime | 評估時間 |
 
-### 7.2 設定檔結構
+### 8.2 設定檔結構
 
 | 檔案 | 對應 Excel | 說明 |
 |------|------------|------|
@@ -294,7 +359,7 @@ flowchart TD
 
 ---
 
-## 8. 測試案例與驗收標準
+## 9. 測試案例與驗收標準
 
 ### 8.1 回歸測試案例
 
@@ -318,7 +383,7 @@ flowchart TD
 
 ### 8.2 驗收標準
 
-- §8.1 全部案例與 app 輸出 **一致**
+- §9.1 全部案例與 app 輸出 **一致**
 - 排除 H-code **不得** 參與最終 Band
 - 多終點取最嚴苛 **與規則一致**
 - 結果頁含 **方法限制**、**資料來源** 與 **GESTIS 連結**（適用時）
@@ -326,18 +391,18 @@ flowchart TD
 
 ---
 
-## 9. 分階段實施
+## 10. 分階段實施
 
 | 階段 | 範圍 | 交付 |
 |------|------|------|
-| **Phase 0** | 需求凍結、建立 JSON 設定檔、測試案例 | 本文件 v0.2 + `data/*.json` + `tests/tier1-cases.json` |
+| **Phase 0** | 需求凍結、建立 JSON 設定檔、測試案例 | 本文件 v0.3 + `data/*.json` + `tests/tier1-cases.json` |
 | **Phase 1 (MVP)** | 評估表單 + Tier I 引擎 + 結果頁 + PDF + GitHub Pages | 可取代 Excel 日常篩選 |
 | **Phase 2** | 英德術語對照強化、平板 UX 優化 | 現場可用性提升 |
 | **Phase 3+** | Tier II／III、批次、SDS 解析 | **不在 MVP 範圍**；若未來有需求再規劃 |
 
 ---
 
-## 10. 法遵、安全與免責
+## 11. 法遵、安全與免責
 
 - 工具輸出為 **風險管理決策輔助**，不構成法律或專業意見。
 - PEL 與 GHS 資料應由 **合格人員** 核對 SDS 與官方來源。
@@ -350,7 +415,7 @@ flowchart TD
 
 ---
 
-## 11. 專案目錄結構
+## 12. 專案目錄結構
 
 ```
 OEB/
@@ -363,14 +428,14 @@ OEB/
 │   ├── tier1-mapping.json       # 實際檔（gitignore）
 │   └── pel-tw-cas.json            # 實際檔（gitignore）
 ├── tests/
-│   └── tier1-cases.json           # §8.1 案例
+│   └── tier1-cases.json           # §9.1 案例
 ├── reference/                     # NIOSH PDF 等參考（可選）
 └── app/                           # 前端原始碼（Phase 1）
 ```
 
 ---
 
-## 12. 已確認決策一覽
+## 13. 已確認決策一覽
 
 <details>
 <summary>點擊展開完整問答紀錄</summary>
@@ -409,18 +474,20 @@ OEB/
 
 ---
 
-## 13. 修訂紀錄
+## 14. 修訂紀錄
 
 | 日期 | 版本 | 變更 |
 |------|------|------|
 | 2026-05-16 | v0.1 | 初稿：依 Tier I 說明整理 |
 | 2026-07-07 | v0.2 | 整合 §9 待確認回覆、User Story、計算規則與 13 筆測試案例；定案 GitHub Pages MVP |
+| 2026-07-28 | v0.3 | 新增「設定檔匯入／匯出」章節、Schema v1 與手機/電腦共用設定流程 |
 
 ---
 
-## 14. 下一步
+## 15. 下一步
 
 1. **建立 JSON 設定檔**：依 Excel Sheet 3／4／5 結構匯出 `tier1-mapping.json`、`pel-tw-cas.json`（可由需求方以其他格式提供，開發方轉 JSON）。  
-2. **實作 Phase 0**：`tests/tier1-cases.json` + 引擎單元測試，確保 §8.1 全過。  
-3. **實作 Phase 1 MVP**：評估表單、結果頁、PDF、GitHub Pages 部署。  
-4. **補齊 §10.1**：免責文案與品牌元素（若需要）。
+2. **實作設定頁**：完成匯入／匯出／版本顯示／恢復預設，並加入格式驗證。  
+3. **實作 Phase 0**：`tests/tier1-cases.json` + 引擎單元測試，確保 §9.1 全過。  
+4. **實作 Phase 1 MVP**：評估表單、結果頁、PDF、GitHub Pages 部署。  
+5. **補齊 §11.1**：免責文案與品牌元素（若需要）。
