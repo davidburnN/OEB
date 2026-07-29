@@ -482,6 +482,7 @@ OEB/
 | 2026-07-07 | v0.2 | 整合 §9 待確認回覆、User Story、計算規則與 13 筆測試案例；定案 GitHub Pages MVP |
 | 2026-07-28 | v0.3 | 新增「設定檔匯入／匯出」章節、Schema v1 與手機/電腦共用設定流程 |
 | 2026-07-29 | v0.4 | 落地 Vite+React MVP：Tier I 引擎、評估/方法/設定頁、PDF 列印、§9.1 測試全過 |
+| 2026-07-30 | v0.4.1 | 補 GitHub Pages 啟用步驟；加入 AGENTS.md、oeb-domain rule、oeb-config-bundle skill |
 
 ---
 
@@ -501,9 +502,25 @@ npm run build    # 產出 dist（離線靜態站）
 
 > 內建資料以 §9.1 案例可運作為準；完整映射請之後用設定檔匯入覆蓋。
 
+### 15.1 GitHub Pages 啟用步驟
+
+本專案前端在 `app/`，**不要**用「Deploy from a branch → main／根目錄」——那樣只會看到 README。
+
+1. 開 repo → **Settings** → **Pages**
+2. **Build and deployment** → **Source** 選 **GitHub Actions**（不要選 Deploy from a branch）
+3. 到 **Actions** 頁面，確認 workflow **Deploy GitHub Pages** 已跑過且為綠色  
+   - 若還沒部署：選該 workflow → **Run workflow** → branch `main`
+4. 完成後網址形如：`https://<你的帳號>.github.io/OEB/`
+5. 之後每次 push `main`，Actions 會自動 `npm ci` → `npm test` → `npm run build` → 部署 `app/dist`
+
+若部署失敗，常見原因：
+- Pages Source 仍是 branch root
+- 第一次需批准 `github-pages` environment（Settings → Environments）
+- Actions 被關掉或 workflow 權限不足
+
 ## 16. 下一步
 
 1. 擴充完整 `tier1-mapping` / PEL CAS，打包成 `.oeb.json` 匯入。  
-2. 部署 `app/dist` 至 GitHub Pages（`base: './'` 已設定）。  
+2. 依 §15.1 啟用 GitHub Pages（Source = GitHub Actions）。  
 3. （可選）離線字型自架、Service Worker。  
 4. **補齊 §11.1**：免責文案與品牌元素（若需要）。

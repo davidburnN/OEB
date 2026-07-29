@@ -1,0 +1,27 @@
+---
+description: OEB Tier I domain rules — decision order, exclusions, banding, test alignment
+alwaysApply: true
+---
+
+# OEB Tier I domain
+
+## Decision order (must match engine)
+1. CAS in Taiwan PEL list → guide to 勞工作業場所容許暴露標準
+2. No H statements → missing H / cannot estimate
+3. H is exactly「無」→ not applicable to Tier I (+ GESTIS link)
+4. Else filter exclusions → map → most severe band (E > D > C > B > A)
+
+## Exclusions
+- Physical: H200 series
+- Environmental: H400 series
+- Low occupational relevance: H303, H304, H305, H313, H316, H320, H333, H336, H362
+
+## Display / methodology
+- Tier I typically cannot assign A/B; UI must state this as a method limit
+- Tool output is decision support only — not legal/professional advice
+- Prefer offline-first core calc; external links are optional enhancements
+
+## When changing engine or mapping
+- Update/keep green: `cd app && npm test` against §9.1 cases
+- Prefer config import (`.oeb.json`) for expanding data over hardcoding secrets in git
+- PDF export must trigger download (no new print window)
