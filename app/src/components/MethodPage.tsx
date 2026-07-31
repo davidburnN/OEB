@@ -48,6 +48,12 @@ export function MethodPage() {
         </li>
       </ul>
 
+      <h3>對照資料</h3>
+      <p>
+        公開站僅內建精簡示範映射。組織完整 H→Band 規則（含等級細項）請以設定檔
+        <code>.oeb.json</code> 匯入；請勿將完整對照表提交至公開 git。
+      </p>
+
       <h3>免責聲明</h3>
       <p>
         工具輸出為風險管理決策輔助，不構成法律或專業意見。PEL 與 GHS

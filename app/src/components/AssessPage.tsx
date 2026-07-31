@@ -215,7 +215,7 @@ export function AssessPage({ config }: Props) {
       <section className="panel">
         <h2>批次評估</h2>
         <p className="lede">
-          條列輸入多筆化學品，一次全部計算。項次可留空，評估時自動遞增編號；每列 H statement 可多選。
+          條列輸入多筆化學品，一次全部計算。項次可留空，評估時自動遞增編號。H statement 依目前設定檔列出（含等級細項如「H317 1B（皮膚）」）；選「無」表示沒有危害。
         </p>
 
         <form onSubmit={onSubmit}>

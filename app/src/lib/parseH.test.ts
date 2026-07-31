@@ -14,4 +14,8 @@ describe('parseHText', () => {
   it('accepts 無', () => {
     expect(parseHText('無')).toEqual(['無'])
   })
+
+  it('does not split variant labels on spaces', () => {
+    expect(parseHText('H317 1B（皮膚）;H314')).toEqual(['H317 1B（皮膚）', 'H314'])
+  })
 })

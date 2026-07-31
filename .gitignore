@@ -1,3 +1,8 @@
+# Keep organizational know-how out of public git / GitHub Pages source.
+data/private/
+*.oeb.json
+!data/oeb-config.example.oeb.json
+
 # OS / editor
 .DS_Store
 Thumbs.db
@@ -9,7 +14,7 @@ app/node_modules/
 app/dist/
 *.local
 
-# Actual policy data (keep examples in repo)
+# Legacy actual policy dumps
 data/tier1-mapping.json
 data/pel-tw-cas.json
 

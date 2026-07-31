@@ -56,4 +56,40 @@ describe('Tier I engine vs §9.1 cases', () => {
     expect(result.message).toBe('請參考：勞工作業場所容許暴露標準')
     expect(result.show_pel_link).toBe(true)
   })
+
+  it('distinguishes H317 category variants when present in policy', () => {
+    const policy = {
+      ...DEFAULT_POLICY_DATA,
+      tier1Mapping: [
+        ...DEFAULT_POLICY_DATA.tier1Mapping,
+        {
+          h_code: 'H317 1B（皮膚）',
+          ghs_category: 'Skin Sens. 1B',
+          health_endpoint: '皮膚致敏',
+          assigned_band: 'C' as const,
+        },
+        {
+          h_code: 'H317 1/1A',
+          ghs_category: 'Skin Sens. 1/1A',
+          health_endpoint: '皮膚致敏',
+          assigned_band: 'D' as const,
+        },
+      ],
+      pelTwCasList: [],
+    }
+
+    expect(
+      evaluateTier1(
+        { item_no: '1', substance_name: 'a', cas_rn: '0-0-0', h_statements: ['H317 1B（皮膚）'] },
+        policy,
+      ).tier1_band,
+    ).toBe('C')
+
+    expect(
+      evaluateTier1(
+        { item_no: '2', substance_name: 'b', cas_rn: '0-0-0', h_statements: ['H317 1/1A'] },
+        policy,
+      ).tier1_band,
+    ).toBe('D')
+  })
 })

@@ -6,6 +6,8 @@
 - Acceptance cases: `tests/tier1-cases.json` (mirrored in `app/src/fixtures/`)
 - Domain rules: `.cursor/rules/oeb-domain.mdc`
 - Config skill: `.cursor/skills/oeb-config-bundle/`
+- Full org mapping: `data/private/*.oeb.json` (**gitignored**); public demo mapping only in app defaults
+- Import full rules via UI **設定 → 匯入設定檔**
 
 ## Commands
 ```bash

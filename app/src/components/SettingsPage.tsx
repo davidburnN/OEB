@@ -9,6 +9,7 @@ import {
   toExportBundle,
   validateConfigBundle,
 } from '../data/config'
+import { DEMO_MAPPING_HINT_THRESHOLD } from '../data/defaults'
 
 interface Props {
   config: RuntimeConfig
@@ -90,12 +91,14 @@ export function SettingsPage({ config, onChange }: Props) {
   return (
     <section className="panel">
       <h2>設定</h2>
-      <p className="lede">匯入／匯出 JSON 設定檔，支援手機與電腦手動選檔；核心計算可離線。</p>
+      <p className="lede">
+        匯入／匯出 JSON 設定檔（含完整 H→Band 對照）。公開站只內建精簡示範映射；組織 know-how 請用本機設定檔匯入，勿推上公開 repo。
+      </p>
 
       <div className="meta-row">
         <span>schemaVersion：{config.schemaVersion}</span>
         <span>mappingVersion：{config.policy.mappingVersion}</span>
-        <span>來源：{config.source === 'builtin' ? '內建預設' : '已匯入'}</span>
+        <span>來源：{config.source === 'builtin' ? '內建預設（公開精簡）' : '已匯入'}</span>
         <span>最後匯入：{config.importedAt ?? '—'}</span>
       </div>
 
@@ -104,6 +107,13 @@ export function SettingsPage({ config, onChange }: Props) {
         <span>排除碼：{config.data.excludedHCodes.length}</span>
         <span>PEL CAS：{config.data.pelTwCasList.length}</span>
       </div>
+
+      {config.data.tier1Mapping.length < DEMO_MAPPING_HINT_THRESHOLD ? (
+        <div className="toast" style={{ marginTop: 12 }}>
+          目前映射較精簡（公開示範）。正式使用請匯入完整 <code>.oeb.json</code>
+          （本機可參考 <code>data/private/</code>，該目錄不進 git）。
+        </div>
+      ) : null}
 
       <div className="actions">
         <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>

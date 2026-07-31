@@ -19,15 +19,20 @@ export function normalizeCas(cas: string): string {
   return cas.trim().replace(/\s+/g, '')
 }
 
-export function normalizeHCode(code: string): string {
-  const t = code.trim().toUpperCase()
-  if (t === '無' || t === 'NONE' || t === 'NA') return t === '無' || t === 'NONE' || t === 'NA' ? (t === '無' ? '無' : '無') : t
-  return t.startsWith('H') ? t : t
+/** Normalize selection keys (supports「H317 1B（皮膚）」「H300 第1級」). */
+export function normalizeHKey(code: string): string {
+  return code.trim().replace(/\s+/g, ' ').toUpperCase()
+}
+
+function hPrefix(code: string): string {
+  const m = normalizeHKey(code).match(/^H\d{3}/)
+  return m ? m[0] : normalizeHKey(code)
 }
 
 function isSeriesExcluded(code: string): string | null {
-  if (/^H2\d{2}/.test(code)) return '物理危害（H200 系列）'
-  if (/^H4\d{2}/.test(code)) return '環境危害（H400 系列）'
+  const prefix = hPrefix(code)
+  if (/^H2\d{2}$/.test(prefix)) return '物理危害（H200 系列）'
+  if (/^H4\d{2}$/.test(prefix)) return '環境危害（H400 系列）'
   return null
 }
 
@@ -82,10 +87,10 @@ export function evaluateTier1(
     }
   }
 
-  // 4. Map H-codes → bands
-  const excludedList = new Set(policy.excludedHCodes.map((c) => c.toUpperCase()))
+  // 4. Map H selections → bands
+  const excludedList = new Set(policy.excludedHCodes.map((c) => normalizeHKey(c)))
   const byCode = new Map(
-    policy.tier1Mapping.map((row) => [row.h_code.toUpperCase(), row]),
+    policy.tier1Mapping.map((row) => [normalizeHKey(row.h_code), row]),
   )
 
   const excluded_codes: AssessmentResult['excluded_codes'] = []
@@ -94,26 +99,27 @@ export function evaluateTier1(
 
   for (const raw of rawCodes) {
     if (raw === '無') continue
-    const code = raw.toUpperCase()
+    const key = normalizeHKey(raw)
+    const prefix = hPrefix(raw)
 
-    const seriesReason = isSeriesExcluded(code)
+    const seriesReason = isSeriesExcluded(raw)
     if (seriesReason) {
-      excluded_codes.push({ code, reason: seriesReason })
+      excluded_codes.push({ code: raw, reason: seriesReason })
       continue
     }
-    if (excludedList.has(code)) {
-      excluded_codes.push({ code, reason: '與職業暴露關聯性低（排除清單）' })
+    if (excludedList.has(key) || excludedList.has(prefix)) {
+      excluded_codes.push({ code: raw, reason: '與職業暴露關聯性低（排除清單）' })
       continue
     }
 
-    const row = byCode.get(code)
+    const row = byCode.get(key)
     if (!row) {
-      unmapped.push(code)
+      unmapped.push(raw)
       continue
     }
 
     endpoint_breakdown.push({
-      h_code: code,
+      h_code: row.h_code,
       health_endpoint: row.health_endpoint,
       ghs_category: row.ghs_category,
       assigned_band: row.assigned_band,
@@ -125,7 +131,7 @@ export function evaluateTier1(
       result_type: 'no_band',
       message:
         unmapped.length > 0
-          ? `無法對應有效健康危害 H-code（未映射：${unmapped.join(', ')}）。建議查詢 GESTIS 或改用 Tier II/III。`
+          ? `無法對應有效健康危害 H-code（未映射：${unmapped.join(', ')}）。請確認已匯入完整設定檔，或查詢 GESTIS。`
           : '輸入之 H-code 皆被排除或無法映射，無法分配 OEB Band。建議查詢 GESTIS。',
       endpoint_breakdown: [],
       excluded_codes,

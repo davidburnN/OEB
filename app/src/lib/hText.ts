@@ -1,11 +1,15 @@
-/** Parse Excel-style H statements: H312;H332;H303 or comma / newline. */
+/** Parse pasted H statements. Do not split on spaces (variants like「H317 1B（皮膚）」). */
 export function parseHText(text: string): string[] {
   const trimmed = text.trim()
   if (!trimmed) return []
   if (trimmed === '無' || trimmed.toUpperCase() === 'NONE') return ['無']
   return trimmed
-    .split(/[;；,，\s|／/]+/)
-    .map((s) => s.trim().toUpperCase())
+    .split(/[;；,，|／/]+/)
+    .map((s) => s.trim().replace(/\s+/g, ' '))
     .filter(Boolean)
-    .map((s) => (s === 'NONE' || s === 'NA' ? '無' : s))
+    .map((s) => {
+      const u = s.toUpperCase()
+      if (u === 'NONE' || u === 'NA') return '無'
+      return s
+    })
 }
