@@ -89,4 +89,4 @@ export interface RuntimeConfig {
   importedAt: string | null
 }
 
-export type AppView = 'assess' | 'method' | 'settings'
+export type AppView = 'assess' | 'method' | 'tier2' | 'settings'

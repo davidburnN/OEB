@@ -2,8 +2,8 @@ import { GESTIS_URL, NIOSH_URL, PEL_TW_URL, DEFAULT_EXCLUDED_H_CODES } from '../
 
 export function MethodPage() {
   return (
-    <section className="panel">
-      <h2>方法說明</h2>
+    <section className="panel guide-page">
+      <h2>Tier I 使用說明</h2>
       <p className="lede">
         本工具依 NIOSH OEB Tier I 精神，以 GHS H-statement 進行定性篩選；適用於缺乏 OEL 的化學物質。
       </p>
