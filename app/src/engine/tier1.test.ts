@@ -41,4 +41,19 @@ describe('Tier I engine vs §9.1 cases', () => {
       }
     })
   }
+
+  it('CAS 50-00-0 in PEL list takes priority over H statements', () => {
+    const result = evaluateTier1(
+      {
+        item_no: 'PEL-50000',
+        substance_name: '甲醛',
+        cas_rn: '50-00-0',
+        h_statements: ['H301', 'H311', 'H331', 'H314', 'H317', 'H341', 'H350'],
+      },
+      DEFAULT_POLICY_DATA,
+    )
+    expect(result.result_type).toBe('pel_reference')
+    expect(result.message).toBe('請參考：勞工作業場所容許暴露標準')
+    expect(result.show_pel_link).toBe(true)
+  })
 })

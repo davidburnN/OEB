@@ -142,8 +142,8 @@ function singleSection(input: AssessmentInput, result: AssessmentResult, index?:
     ${excluded ? `<h3 style="font-size:15px;margin:16px 0 8px;">已排除</h3><ul>${excluded}</ul>` : ''}
     <h3 style="font-size:15px;margin:16px 0 8px;">參考連結</h3>
     <ul>
-      ${result.show_pel_link ? `<li>${escapeHtml(PEL_TW_URL)}</li>` : ''}
-      ${result.show_gestis_link ? `<li>${escapeHtml(GESTIS_URL)}</li>` : ''}
+      ${result.show_pel_link ? `<li>請參考：勞工作業場所容許暴露標準 — ${escapeHtml(PEL_TW_URL)}</li>` : ''}
+      ${result.show_gestis_link ? `<li>或請查詢德國 GESTIS 資料庫 — ${escapeHtml(GESTIS_URL)}</li>` : ''}
       ${!result.show_pel_link && !result.show_gestis_link ? '<li>無需外部查詢連結</li>' : ''}
     </ul>
   </section>`

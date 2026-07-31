@@ -258,7 +258,6 @@ export function AssessPage({ config }: Props) {
                         type="text"
                         value={row.cas_rn}
                         onChange={(e) => updateRow(row.id, { cas_rn: e.target.value })}
-                        placeholder="64-19-7"
                         aria-label={`第 ${idx + 1} 列 CAS`}
                         autoComplete="off"
                       />
@@ -418,14 +417,17 @@ export function AssessPage({ config }: Props) {
                               {o.result.show_pel_link ? (
                                 <li>
                                   <a href={PEL_TW_URL} target="_blank" rel="noreferrer">
-                                    勞工作業場所容許暴露標準
+                                    請參考：勞工作業場所容許暴露標準
                                   </a>
                                 </li>
                               ) : null}
-                              {o.result.show_gestis_link ? (
+                              {o.result.show_gestis_link ||
+                              o.result.result_type === 'not_applicable' ||
+                              o.result.result_type === 'band' ||
+                              o.result.result_type === 'no_band' ? (
                                 <li>
                                   <a href={GESTIS_URL} target="_blank" rel="noreferrer">
-                                    GESTIS
+                                    或請查詢德國 GESTIS 資料庫
                                   </a>
                                 </li>
                               ) : null}

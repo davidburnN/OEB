@@ -10,7 +10,7 @@ const NAV: Array<{ id: AppView; label: string; short: string }> = [
   { id: 'assess', label: '評估', short: '評估' },
   { id: 'method', label: 'Tier I 使用說明', short: 'Tier I' },
   { id: 'tier2', label: 'Tier II 使用說明及範例', short: 'Tier II' },
-  { id: 'settings', label: '新增', short: '新增' },
+  { id: 'settings', label: '設定', short: '設定' },
 ]
 
 export default function App() {

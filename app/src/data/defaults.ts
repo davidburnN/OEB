@@ -2,6 +2,7 @@ import type { Band, PolicyData, Tier1MappingRow, UserSettings, PolicyMeta } from
 
 /** CAS with Taiwan PEL — derived from §9.1 acceptance cases that expect PEL reference. */
 export const DEFAULT_PEL_TW_CAS: string[] = [
+  '50-00-0',
   '64-19-7',
   '142-82-5',
   '67-56-1',
