@@ -170,6 +170,15 @@ export type MessageKey =
   | 'engine.excludeSeriesEnv'
   | 'engine.excludeList'
   | 'assess.form'
+  | 'assess.sources'
+  | 'assess.oelCheck'
+  | 'assess.oel.unchecked'
+  | 'assess.oel.none_found'
+  | 'assess.oel.found'
+  | 'assess.oelSource'
+  | 'assess.ghsSource'
+  | 'assess.oelPending'
+  | 'engine.oelFound'
   | 'assess.unmapped'
   | 'assess.nioshTier2'
   | 'engine.tier2Required'
@@ -369,6 +378,15 @@ const zh: Record<MessageKey, string> = {
   'engine.excludeSeriesEnv': '環境危害（H400 系列）',
   'engine.excludeList': '與職業暴露關聯性低（排除清單）',
   'assess.form': '物理型態',
+  'assess.sources': 'OEL 查核與資料來源',
+  'assess.oelCheck': 'OEL 查核',
+  'assess.oel.unchecked': 'OEL 尚未查核',
+  'assess.oel.none_found': '已查核，無適用 OEL',
+  'assess.oel.found': '有適用 OEL',
+  'assess.oelSource': 'OEL 查核來源或限值',
+  'assess.ghsSource': 'SDS 版本或 GHS 來源',
+  'assess.oelPending': '暫定分級，請先確認是否有適用 OEL。',
+  'engine.oelFound': '已有適用 OEL，請採用查核到的限值。',
   'assess.unmapped': '以下 H-code 未納入判定：{codes}',
   'assess.nioshTier2': 'NIOSH Tier II 評估指引',
   'engine.tier2Required': '如已確認沒有適用 OEL，請接續 Tier II 評估。',
@@ -571,6 +589,15 @@ const en: Record<MessageKey, string> = {
   'engine.excludeSeriesEnv': 'Environmental hazards (H400 series)',
   'engine.excludeList': 'Low occupational relevance (exclusion list)',
   'assess.form': 'Physical form',
+  'assess.sources': 'OEL check and sources',
+  'assess.oelCheck': 'OEL check',
+  'assess.oel.unchecked': 'OEL not checked',
+  'assess.oel.none_found': 'Checked: no applicable OEL',
+  'assess.oel.found': 'Applicable OEL found',
+  'assess.oelSource': 'OEL source or limit',
+  'assess.ghsSource': 'SDS version or GHS source',
+  'assess.oelPending': 'Provisional band. Check whether an applicable OEL exists.',
+  'engine.oelFound': 'An applicable OEL exists. Refer to the identified limit.',
   'assess.unmapped': 'H-codes not evaluated: {codes}',
   'assess.nioshTier2': 'NIOSH Tier II guidance',
   'engine.tier2Required': 'Continue to Tier II if no applicable OEL is available.',

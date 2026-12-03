@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, Fragment } from 'react'
-import type { AssessmentInput, AssessmentResult, PhysicalForm, RuntimeConfig } from '../types'
+import type { AssessmentInput, AssessmentResult, OelCheck, PhysicalForm, RuntimeConfig } from '../types'
 import { GESTIS_URL, NIOSH_TIER2_URL, PEL_TW_URL, listSelectableHCodes } from '../data/defaults'
 import { evaluateTier1 } from '../engine/tier1'
 import { printAssessmentReport, printBatchReport } from '../lib/pdf'
@@ -20,6 +20,9 @@ interface RowDraft {
   cas_rn: string
   h_statements: string[]
   physical_form?: PhysicalForm
+  oel_check?: OelCheck
+  oel_source?: string
+  ghs_source?: string
 }
 
 interface RowOutcome {
@@ -44,7 +47,10 @@ function isRowTouched(row: RowDraft): boolean {
     row.item_no.trim() ||
       row.substance_name.trim() ||
       row.cas_rn.trim() ||
-      row.h_statements.length > 0 || row.physical_form,
+      row.h_statements.length > 0 || row.physical_form ||
+      (row.oel_check && row.oel_check !== 'unchecked') ||
+      row.oel_source?.trim() ||
+      row.ghs_source?.trim(),
   )
 }
 
@@ -67,6 +73,9 @@ function toInput(row: RowDraft, item_no: string): AssessmentInput {
     cas_rn: row.cas_rn.trim(),
     h_statements: row.h_statements,
     physical_form: row.physical_form,
+    oel_check: row.oel_check ?? 'unchecked',
+    oel_source: row.oel_source?.trim(),
+    ghs_source: row.ghs_source?.trim(),
   }
 }
 
@@ -235,6 +244,7 @@ export function AssessPage({ config }: Props) {
                   <th style={{ width: '9rem' }}>{t(lang, 'assess.cas')}</th>
                   <th>{t(lang, 'assess.form')}</th>
                   <th style={{ minWidth: '14rem' }}>{t(lang, 'assess.hMulti')}</th>
+                  <th style={{ minWidth: '13rem' }}>{t(lang, 'assess.sources')}</th>
                   <th style={{ width: '3.5rem' }} />
                 </tr>
               </thead>
@@ -293,6 +303,29 @@ export function AssessPage({ config }: Props) {
                         noneLabel={t(lang, 'assess.hNone')}
                         doneLabel={t(lang, 'done')}
                         clearLabel={t(lang, 'clear')}
+                      />
+                    </td>
+                    <td>
+                      <select
+                        aria-label={t(lang, 'assess.oelCheck')}
+                        value={row.oel_check ?? 'unchecked'}
+                        onChange={(e) => updateRow(row.id, { oel_check: e.target.value as OelCheck })}
+                      >
+                        <option value="unchecked">{t(lang, 'assess.oel.unchecked')}</option>
+                        <option value="none_found">{t(lang, 'assess.oel.none_found')}</option>
+                        <option value="found">{t(lang, 'assess.oel.found')}</option>
+                      </select>
+                      <input
+                        aria-label={t(lang, 'assess.oelSource')}
+                        placeholder={t(lang, 'assess.oelSource')}
+                        value={row.oel_source ?? ''}
+                        onChange={(e) => updateRow(row.id, { oel_source: e.target.value })}
+                      />
+                      <input
+                        aria-label={t(lang, 'assess.ghsSource')}
+                        placeholder={t(lang, 'assess.ghsSource')}
+                        value={row.ghs_source ?? ''}
+                        onChange={(e) => updateRow(row.id, { ghs_source: e.target.value })}
                       />
                     </td>
                     <td>
@@ -395,6 +428,9 @@ export function AssessPage({ config }: Props) {
                         <td>{o.input.cas_rn || '—'}</td>
                         <td>
                           {o.result.message}
+                          {o.result.result_type === 'band' && o.input.oel_check === 'unchecked' && (
+                            <p>{t(lang, 'assess.oelPending')}</p>
+                          )}
                           {!!o.result.unmapped_codes?.length && (
                             <p>{t(lang, 'assess.unmapped', { codes: o.result.unmapped_codes.join(', ') })}</p>
                           )}
@@ -411,6 +447,13 @@ export function AssessPage({ config }: Props) {
                         <tr className="detail-row">
                           <td colSpan={5}>
                             {o.result.band_display ? <p>{o.result.band_display}</p> : null}
+                            <p>{t(lang, 'assess.oelCheck')} · {
+                              t(lang, `assess.oel.${o.result.result_type === 'pel_reference' ? 'found' : o.input.oel_check ?? 'unchecked'}`)
+                            }</p>
+                            <p>{t(lang, 'assess.oelSource')} · {
+                              o.result.result_type === 'pel_reference' ? t(lang, 'assess.pelLink') : o.input.oel_source || '—'
+                            }</p>
+                            <p>{t(lang, 'assess.ghsSource')} · {o.input.ghs_source || '—'}</p>
                             <p className="footer-note" style={{ marginTop: 0 }}>
                               {t(lang, 'assess.hPrefix')}
                               {displayHCodes(o.input.h_statements, lang)}

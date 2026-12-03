@@ -2,6 +2,7 @@ export type Band = 'A' | 'B' | 'C' | 'D' | 'E'
 
 export type ResultType =
   | 'pel_reference'
+  | 'oel_reference'
   | 'missing_h'
   | 'not_applicable'
   | 'band'
@@ -34,6 +35,7 @@ export interface EndpointResult {
 }
 
 export type PhysicalForm = 'particulate' | 'vapor'
+export type OelCheck = 'unchecked' | 'none_found' | 'found'
 
 export interface AssessmentInput {
   item_no: string
@@ -41,6 +43,9 @@ export interface AssessmentInput {
   cas_rn: string
   h_statements: string[]
   physical_form?: PhysicalForm
+  oel_check?: OelCheck
+  oel_source?: string
+  ghs_source?: string
 }
 
 export interface AssessmentResult {

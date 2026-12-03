@@ -5,6 +5,43 @@ import { DEFAULT_POLICY_DATA } from '../data/defaults'
 import { isTier1MappingValid } from '../data/tier1Criteria'
 
 describe('Tier I engine vs §9.1 cases', () => {
+  it('keeps the applicable exposure range and unmapped codes in a partial assessment', () => {
+    const result = evaluateTier1(
+      {
+        item_no: '1',
+        substance_name: 'Test',
+        cas_rn: '0-0-0',
+        h_statements: ['H332', 'H360'],
+        physical_form: 'vapor',
+        oel_check: 'none_found',
+      },
+      DEFAULT_POLICY_DATA,
+      'en',
+    )
+    expect(result.tier1_band).toBe('C')
+    expect(result.band_display).toContain('ppm')
+    expect(result.band_display).not.toContain('mg/m³')
+    expect(result.unmapped_codes).toEqual(['H360'])
+    expect(result.recommend_tier2).toBe(true)
+  })
+
+  it('uses a reported OEL before attempting Tier I banding', () => {
+    const result = evaluateTier1(
+      {
+        item_no: '1',
+        substance_name: 'Test',
+        cas_rn: '0-0-0',
+        h_statements: ['H314'],
+        oel_check: 'found',
+        oel_source: 'GESTIS',
+      },
+      DEFAULT_POLICY_DATA,
+    )
+    expect(result.result_type).toBe('oel_reference')
+    expect(result.tier1_band).toBeUndefined()
+    expect(result.recommend_tier2).toBeFalsy()
+  })
+
   it('validates category-dependent mappings and rejects unsupported Tier I bands', () => {
     const row = {
       h_code: 'H360 1B',

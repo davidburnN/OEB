@@ -110,6 +110,9 @@ function singleSection(input: AssessmentInput, result: AssessmentResult, index?:
     .join('')
 
   const title = index != null ? `第 ${index} 筆` : '評估內容'
+  const oelCheck = result.result_type === 'pel_reference' ? 'found' : input.oel_check ?? 'unchecked'
+  const oelLabels = { found: '有適用 OEL', none_found: '已查核，無適用 OEL', unchecked: 'OEL 尚未查核' }
+  const oelSource = result.result_type === 'pel_reference' ? '勞工作業場所容許暴露標準' : input.oel_source
 
   return `
   <section style="margin-bottom:18px;">
@@ -121,10 +124,14 @@ function singleSection(input: AssessmentInput, result: AssessmentResult, index?:
       <p><strong>CAS NO.</strong>：${escapeHtml(input.cas_rn)}</p>
       <p><strong>物理型態</strong>：${input.physical_form === 'particulate' ? '粉塵／微粒' : input.physical_form === 'vapor' ? '氣體／蒸氣' : '未指定'}</p>
       <p><strong>H statement</strong>：${escapeHtml(input.h_statements.join('; ') || '（空）')}</p>
+      <p><strong>OEL 查核</strong>：${oelLabels[oelCheck]}</p>
+      <p><strong>OEL 查核來源或限值</strong>：${escapeHtml(oelSource || '—')}</p>
+      <p><strong>SDS 版本或 GHS 來源</strong>：${escapeHtml(input.ghs_source || '—')}</p>
     </div>
     <div style="border:1px solid #cbb89a;padding:14px;margin:12px 0;border-radius:8px;background:#faf6ef;">
       <p style="font-size:17px;font-weight:700;margin:0 0 6px;">${escapeHtml(result.message)}</p>
       ${result.band_display ? `<p style="margin:0;">${escapeHtml(result.band_display)}</p>` : ''}
+      ${result.result_type === 'band' && oelCheck === 'unchecked' ? '<p>暫定分級，請先確認是否有適用 OEL。</p>' : ''}
       ${result.unmapped_codes?.length ? `<p>未納入判定的 H-code：${escapeHtml(result.unmapped_codes.join(', '))}</p>` : ''}
       ${result.tier2_guidance ? `<p>${escapeHtml(result.tier2_guidance)}</p>` : ''}
     </div>

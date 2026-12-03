@@ -63,6 +63,18 @@ export function evaluateTier1(
     }
   }
 
+  if (input.oel_check === 'found') {
+    return {
+      result_type: 'oel_reference',
+      message: t(lang, 'engine.oelFound'),
+      endpoint_breakdown: [],
+      excluded_codes: [],
+      show_pel_link: false,
+      show_gestis_link: true,
+      created_at,
+    }
+  }
+
   // 2. Missing H statement
   if (rawCodes.length === 0) {
     return {
