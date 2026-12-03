@@ -133,6 +133,7 @@ export type MessageKey =
   | 'settings.lastImport'
   | 'settings.versionUpdated'
   | 'settings.mappingFieldsRequired'
+  | 'settings.invalidTier1Mapping'
   | 'settings.hDup'
   | 'settings.mappingAdded'
   | 'settings.mappingUpdated'
@@ -326,6 +327,7 @@ const zh: Record<MessageKey, string> = {
   'settings.lastImport': '最後匯入／套用：{time}',
   'settings.versionUpdated': '已更新版本資訊',
   'settings.mappingFieldsRequired': '請填寫 H 選項、GHS、健康終點',
+  'settings.invalidTier1Mapping': 'H-code、GHS 類別與分級須符合 NIOSH Table 2-1。GHS 欄請包含類別；類別會改變分級時，H 選項也須註明類別（例如 H360 1B）。',
   'settings.hDup': 'H 選項「{code}」已存在（第 {n} 筆）',
   'settings.mappingAdded': '已新增映射',
   'settings.mappingUpdated': '已更新映射',
@@ -521,6 +523,7 @@ const en: Record<MessageKey, string> = {
   'settings.lastImport': 'Last import / apply: {time}',
   'settings.versionUpdated': 'Version info updated',
   'settings.mappingFieldsRequired': 'Fill H option, GHS, and health endpoint',
+  'settings.invalidTier1Mapping': 'H-code, GHS category, and band must match NIOSH Table 2-1. Include the category in the GHS field and in the H option when it affects the band (e.g. H360 1B).',
   'settings.hDup': 'H option “{code}” already exists (row {n})',
   'settings.mappingAdded': 'Mapping added',
   'settings.mappingUpdated': 'Mapping updated',

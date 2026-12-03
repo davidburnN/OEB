@@ -10,6 +10,7 @@ import {
   validateConfigBundle,
 } from '../data/config'
 import { DEMO_MAPPING_HINT_THRESHOLD } from '../data/defaults'
+import { isTier1MappingValid } from '../data/tier1Criteria'
 import { normalizeCas, normalizeHKey } from '../engine/tier1'
 import type { AppLanguage } from '../i18n/messages'
 import { t } from '../i18n/messages'
@@ -21,7 +22,7 @@ interface Props {
 
 type SettingsTab = 'files' | 'mapping' | 'excluded' | 'pel' | 'meta'
 
-const BANDS: Band[] = ['A', 'B', 'C', 'D', 'E']
+const BANDS: Band[] = ['C', 'D', 'E']
 
 /** Autocomplete hints for mapping health_endpoint (UI only; stored as free text). */
 const ENDPOINT_SUGGESTIONS: Record<AppLanguage, string[]> = {
@@ -175,6 +176,11 @@ export function SettingsPage({ config, onChange }: Props) {
     }
     if (!row.h_code || !row.ghs_category || !row.health_endpoint) {
       setMessage({ type: 'error', text: t(lang, 'settings.mappingFieldsRequired') })
+      return
+    }
+
+    if (!isTier1MappingValid(row)) {
+      setMessage({ type: 'error', text: t(lang, 'settings.invalidTier1Mapping') })
       return
     }
 
@@ -454,7 +460,10 @@ export function SettingsPage({ config, onChange }: Props) {
                     })
                   }
                 >
-                  {BANDS.map((b) => (
+                    {!BANDS.includes(mappingForm.assigned_band) && (
+                      <option value={mappingForm.assigned_band} disabled>{mappingForm.assigned_band}</option>
+                    )}
+                    {BANDS.map((b) => (
                     <option key={b} value={b}>
                       {b}
                     </option>

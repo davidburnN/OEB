@@ -2,8 +2,23 @@ import { describe, expect, it } from 'vitest'
 import cases from '../fixtures/tier1-cases.json'
 import { evaluateTier1 } from './tier1'
 import { DEFAULT_POLICY_DATA } from '../data/defaults'
+import { isTier1MappingValid } from '../data/tier1Criteria'
 
 describe('Tier I engine vs §9.1 cases', () => {
+  it('validates category-dependent mappings and rejects unsupported Tier I bands', () => {
+    const row = {
+      h_code: 'H360 1B',
+      ghs_category: 'Repr. Cat.1B',
+      health_endpoint: 'Reproductive toxicity',
+      assigned_band: 'D' as const,
+    }
+    expect(isTier1MappingValid(row)).toBe(true)
+    expect(isTier1MappingValid({ ...row, h_code: 'H360 1A' })).toBe(false)
+    expect(isTier1MappingValid({ ...row, h_code: 'H360' })).toBe(false)
+    expect(isTier1MappingValid({ ...row, assigned_band: 'A' })).toBe(false)
+    expect(isTier1MappingValid({ ...row, h_code: 'H360 1A', ghs_category: 'Repr. Cat.1A', assigned_band: 'E' })).toBe(true)
+  })
+
   for (const c of cases) {
     it(`${c.id} ${c.substance_name}`, () => {
       const result = evaluateTier1(

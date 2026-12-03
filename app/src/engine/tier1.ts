@@ -8,6 +8,7 @@ import type {
 import type { AppLanguage } from '../i18n/messages'
 import { t } from '../i18n/messages'
 import { PEL_TW_URL } from '../data/defaults'
+import { isTier1MappingValid } from '../data/tier1Criteria'
 
 const BAND_RANK: Record<Band, number> = {
   A: 1,
@@ -117,7 +118,7 @@ export function evaluateTier1(
     }
 
     const row = byCode.get(key)
-    if (!row) {
+    if (!row || !isTier1MappingValid(row)) {
       unmapped.push(raw)
       continue
     }

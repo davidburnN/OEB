@@ -7,12 +7,9 @@ import {
   SCHEMA_VERSION,
 } from './defaults'
 import { isAppLanguage } from '../i18n/messages'
+import { isTier1MappingValid } from './tier1Criteria'
 
 const STORAGE_KEY = 'oeb.runtime-config.v1'
-
-function isBand(v: unknown): boolean {
-  return v === 'A' || v === 'B' || v === 'C' || v === 'D' || v === 'E'
-}
 
 export function validateConfigBundle(input: unknown): { ok: true; value: ConfigBundle } | { ok: false; error: string } {
   if (!input || typeof input !== 'object') {
@@ -67,8 +64,8 @@ export function validateConfigBundle(input: unknown): { ok: true; value: ConfigB
     if (typeof r.h_code !== 'string' || typeof r.ghs_category !== 'string' || typeof r.health_endpoint !== 'string') {
       return { ok: false, error: `tier1Mapping[${i}] 缺少必要字串欄位` }
     }
-    if (!isBand(r.assigned_band)) {
-      return { ok: false, error: `tier1Mapping[${i}].assigned_band 無效` }
+    if (!isTier1MappingValid(row)) {
+      return { ok: false, error: `tier1Mapping[${i}] (${r.h_code}) 的 GHS 類別或分級不符合 NIOSH Table 2-1` }
     }
   }
 
