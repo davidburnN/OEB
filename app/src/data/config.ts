@@ -6,6 +6,7 @@ import {
   DEFAULT_SETTINGS,
   SCHEMA_VERSION,
 } from './defaults'
+import { isAppLanguage } from '../i18n/messages'
 
 const STORAGE_KEY = 'oeb.runtime-config.v1'
 
@@ -86,7 +87,7 @@ export function validateConfigBundle(input: unknown): { ok: true; value: ConfigB
       appVersionMin: typeof obj.appVersionMin === 'string' ? obj.appVersionMin : APP_VERSION,
       exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : new Date().toISOString(),
       settings: {
-        language: 'zh-TW',
+        language: isAppLanguage(settings.language) ? settings.language : 'zh-TW',
         unit: settings.unit === 'ppm' || settings.unit === 'mg/m3' ? settings.unit : 'both',
         largeText: Boolean(settings.largeText),
       },

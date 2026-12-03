@@ -53,7 +53,7 @@ export interface AssessmentResult {
 }
 
 export interface UserSettings {
-  language: 'zh-TW'
+  language: 'zh-TW' | 'en'
   unit: 'ppm' | 'mg/m3' | 'both'
   largeText: boolean
 }

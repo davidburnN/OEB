@@ -5,6 +5,8 @@ import { evaluateTier1 } from '../engine/tier1'
 import { printAssessmentReport, printBatchReport } from '../lib/pdf'
 import { parseHText } from '../lib/hText'
 import sampleCases from '../fixtures/tier1-cases.json'
+import type { AppLanguage } from '../i18n/messages'
+import { t } from '../i18n/messages'
 import { HMultiSelect } from './HMultiSelect'
 
 interface Props {
@@ -66,7 +68,13 @@ function toInput(row: RowDraft, item_no: string): AssessmentInput {
   }
 }
 
+function displayHCodes(codes: string[], lang: AppLanguage): string {
+  if (codes.length === 0) return lang === 'en' ? '(empty)' : '（空）'
+  return codes.map((c) => (c === '無' ? t(lang, 'assess.hNone') : c)).join('; ')
+}
+
 export function AssessPage({ config }: Props) {
+  const lang: AppLanguage = config.settings.language === 'en' ? 'en' : 'zh-TW'
   const [rows, setRows] = useState<RowDraft[]>(() => [newRow(), newRow(), newRow()])
   const [outcomes, setOutcomes] = useState<RowOutcome[] | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -113,7 +121,7 @@ export function AssessPage({ config }: Props) {
       .map((l) => l.trim())
       .filter(Boolean)
     if (lines.length === 0) {
-      setError('貼上內容是空的')
+      setError(t(lang, 'assess.pasteEmpty'))
       return
     }
 
@@ -123,7 +131,7 @@ export function AssessPage({ config }: Props) {
         ? line.split('\t')
         : line.split('|').map((p) => p.trim())
       if (parts.length < 3) {
-        setError(`格式不符：${line.slice(0, 40)}…（至少需要：項次、名稱、CAS）`)
+        setError(t(lang, 'assess.pasteBad', { line: line.slice(0, 40) }))
         return
       }
       parsed.push(
@@ -148,13 +156,12 @@ export function AssessPage({ config }: Props) {
 
     const filled = rows.filter(isRowTouched)
     if (filled.length === 0) {
-      setError('請至少填寫一筆化學品')
+      setError(t(lang, 'assess.needOne'))
       setOutcomes(null)
       return
     }
 
     const numbered = assignAutoItemNos(filled)
-    // Reflect auto numbers back into the form so users see them
     setRows((prev) =>
       prev.map((r) => {
         const hit = numbered.find((n) => n.row.id === r.id)
@@ -170,18 +177,18 @@ export function AssessPage({ config }: Props) {
           input,
           result: {
             result_type: 'missing_h',
-            message: '必填欄位不完整（名稱、CAS）',
+            message: t(lang, 'assess.needNameCas'),
             endpoint_breakdown: [],
             excluded_codes: [],
             show_pel_link: false,
             show_gestis_link: false,
             created_at: new Date().toISOString(),
           },
-          error: '必填欄位不完整',
+          error: t(lang, 'assess.needNameCas'),
         })
         continue
       }
-      next.push({ input, result: evaluateTier1(input, config.data) })
+      next.push({ input, result: evaluateTier1(input, config.data, lang) })
     }
 
     setOutcomes(next)
@@ -202,7 +209,7 @@ export function AssessPage({ config }: Props) {
     try {
       await action()
     } catch {
-      setError('PDF 下載失敗，請再試一次')
+      setError(t(lang, 'assess.pdfFail'))
     } finally {
       setPdfBusy(false)
     }
@@ -213,20 +220,18 @@ export function AssessPage({ config }: Props) {
   return (
     <>
       <section className="panel">
-        <h2>批次評估</h2>
-        <p className="lede">
-          條列輸入多筆化學品，一次全部計算。項次可留空，評估時自動遞增編號。H statement 依目前設定檔列出（含等級細項如「H317 1B（皮膚）」）；選「無」表示沒有危害。
-        </p>
+        <h2>{t(lang, 'assess.title')}</h2>
+        <p className="lede">{t(lang, 'assess.lede')}</p>
 
         <form onSubmit={onSubmit}>
           <div className="table-scroll">
             <table className="batch-table">
               <thead>
                 <tr>
-                  <th style={{ width: '7rem' }}>項次（選填）</th>
-                  <th>化學品名稱</th>
-                  <th style={{ width: '9rem' }}>CAS NO.</th>
-                  <th style={{ minWidth: '14rem' }}>H statement（多選）</th>
+                  <th style={{ width: '7rem' }}>{t(lang, 'assess.itemNo')}</th>
+                  <th>{t(lang, 'assess.name')}</th>
+                  <th style={{ width: '9rem' }}>{t(lang, 'assess.cas')}</th>
+                  <th style={{ minWidth: '14rem' }}>{t(lang, 'assess.hMulti')}</th>
                   <th style={{ width: '3.5rem' }} />
                 </tr>
               </thead>
@@ -238,8 +243,8 @@ export function AssessPage({ config }: Props) {
                         type="text"
                         value={row.item_no}
                         onChange={(e) => updateRow(row.id, { item_no: e.target.value })}
-                        placeholder="自動"
-                        aria-label={`第 ${idx + 1} 列項次`}
+                        placeholder={t(lang, 'assess.auto')}
+                        aria-label={`${t(lang, 'assess.itemNoOptional')} ${idx + 1}`}
                         autoComplete="off"
                       />
                     </td>
@@ -248,8 +253,8 @@ export function AssessPage({ config }: Props) {
                         type="text"
                         value={row.substance_name}
                         onChange={(e) => updateRow(row.id, { substance_name: e.target.value })}
-                        placeholder="名稱"
-                        aria-label={`第 ${idx + 1} 列名稱`}
+                        placeholder={t(lang, 'assess.namePh')}
+                        aria-label={`${t(lang, 'assess.name')} ${idx + 1}`}
                         autoComplete="off"
                       />
                     </td>
@@ -258,7 +263,7 @@ export function AssessPage({ config }: Props) {
                         type="text"
                         value={row.cas_rn}
                         onChange={(e) => updateRow(row.id, { cas_rn: e.target.value })}
-                        aria-label={`第 ${idx + 1} 列 CAS`}
+                        aria-label={`${t(lang, 'assess.cas')} ${idx + 1}`}
                         autoComplete="off"
                       />
                     </td>
@@ -267,7 +272,11 @@ export function AssessPage({ config }: Props) {
                         value={row.h_statements}
                         options={hOptions}
                         onChange={(h_statements) => updateRow(row.id, { h_statements })}
-                        ariaLabel={`第 ${idx + 1} 列 H statement`}
+                        ariaLabel={`${t(lang, 'assess.hMulti')} ${idx + 1}`}
+                        pickPlaceholder={t(lang, 'assess.hPick')}
+                        noneLabel={t(lang, 'assess.hNone')}
+                        doneLabel={t(lang, 'done')}
+                        clearLabel={t(lang, 'clear')}
                       />
                     </td>
                     <td>
@@ -275,8 +284,8 @@ export function AssessPage({ config }: Props) {
                         type="button"
                         className="btn-icon"
                         onClick={() => removeRow(row.id)}
-                        aria-label={`刪除第 ${idx + 1} 列`}
-                        title="刪除"
+                        aria-label={t(lang, 'delete')}
+                        title={t(lang, 'delete')}
                       >
                         ×
                       </button>
@@ -291,19 +300,19 @@ export function AssessPage({ config }: Props) {
 
           <div className="actions">
             <button type="submit" className="btn btn-primary">
-              全部評估（{filledCount} 筆）
+              {t(lang, 'assess.run')}（{filledCount}）
             </button>
             <button type="button" className="btn btn-secondary" onClick={addRow}>
-              新增一列
+              {t(lang, 'assess.addRow')}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setPasteOpen((v) => !v)}>
-              {pasteOpen ? '關閉貼上' : '貼上清單'}
+              {pasteOpen ? t(lang, 'assess.pasteClose') : t(lang, 'assess.paste')}
             </button>
             <button type="button" className="btn btn-secondary" onClick={loadSamples}>
-              載入測試案例
+              {t(lang, 'assess.loadSamples')}
             </button>
             <button type="button" className="btn btn-secondary" onClick={reset}>
-              清空
+              {t(lang, 'assess.clear')}
             </button>
           </div>
         </form>
@@ -311,7 +320,7 @@ export function AssessPage({ config }: Props) {
         {pasteOpen ? (
           <div style={{ marginTop: 14 }}>
             <label className="field">
-              每行一筆：項次［Tab 或 |］名稱［Tab 或 |］CAS［Tab 或 |］H statements（可貼 H314;H318）
+              {t(lang, 'assess.pasteHelp')}
               <textarea
                 value={pasteText}
                 onChange={(e) => setPasteText(e.target.value)}
@@ -329,7 +338,7 @@ export function AssessPage({ config }: Props) {
             </label>
             <div className="actions">
               <button type="button" className="btn btn-primary" onClick={applyPaste}>
-                套用貼上內容
+                {t(lang, 'assess.applyPaste')}
               </button>
             </div>
           </div>
@@ -338,18 +347,20 @@ export function AssessPage({ config }: Props) {
 
       {outcomes ? (
         <section className="panel" id="result-panel">
-          <h2>批次結果（{outcomes.length}）</h2>
-          <p className="lede">點列可展開終點拆解；可一次下載全部 PDF 報告。</p>
+          <h2>
+            {t(lang, 'assess.results')}（{outcomes.length}）
+          </h2>
+          <p className="lede">{t(lang, 'assess.resultsLede')}</p>
 
           <div className="table-scroll">
             <table className="data batch-results">
               <thead>
                 <tr>
-                  <th>項次</th>
-                  <th>化學品</th>
-                  <th>CAS</th>
-                  <th>結果</th>
-                  <th>Band</th>
+                  <th>{t(lang, 'assess.colItem')}</th>
+                  <th>{t(lang, 'assess.colName')}</th>
+                  <th>{t(lang, 'assess.colCas')}</th>
+                  <th>{t(lang, 'assess.colResult')}</th>
+                  <th>{t(lang, 'assess.colBand')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -380,14 +391,15 @@ export function AssessPage({ config }: Props) {
                           <td colSpan={5}>
                             {o.result.band_display ? <p>{o.result.band_display}</p> : null}
                             <p className="footer-note" style={{ marginTop: 0 }}>
-                              H：{o.input.h_statements.join('; ') || '（空）'}
+                              {t(lang, 'assess.hPrefix')}
+                              {displayHCodes(o.input.h_statements, lang)}
                             </p>
                             {o.result.endpoint_breakdown.length > 0 ? (
                               <table className="data">
                                 <thead>
                                   <tr>
                                     <th>H-code</th>
-                                    <th>終點</th>
+                                    <th>{t(lang, 'assess.endpoint')}</th>
                                     <th>GHS</th>
                                     <th>Band</th>
                                   </tr>
@@ -406,9 +418,9 @@ export function AssessPage({ config }: Props) {
                             ) : null}
                             {o.result.excluded_codes.length > 0 ? (
                               <ul className="method-list">
-                                {o.result.excluded_codes.map((e) => (
-                                  <li key={e.code}>
-                                    <strong>{e.code}</strong> — {e.reason}
+                                {o.result.excluded_codes.map((ex) => (
+                                  <li key={ex.code}>
+                                    <strong>{ex.code}</strong> — {ex.reason}
                                   </li>
                                 ))}
                               </ul>
@@ -417,7 +429,7 @@ export function AssessPage({ config }: Props) {
                               {o.result.show_pel_link ? (
                                 <li>
                                   <a href={PEL_TW_URL} target="_blank" rel="noreferrer">
-                                    請參考：勞工作業場所容許暴露標準
+                                    {t(lang, 'assess.pelLink')}
                                   </a>
                                 </li>
                               ) : null}
@@ -427,7 +439,7 @@ export function AssessPage({ config }: Props) {
                               o.result.result_type === 'no_band' ? (
                                 <li>
                                   <a href={GESTIS_URL} target="_blank" rel="noreferrer">
-                                    或請查詢德國 GESTIS 資料庫
+                                    {t(lang, 'assess.needGestis')}
                                   </a>
                                 </li>
                               ) : null}
@@ -442,7 +454,7 @@ export function AssessPage({ config }: Props) {
                                   void exportPdf(() => printAssessmentReport(o.input, o.result))
                                 }}
                               >
-                                {pdfBusy ? '產生中…' : '下載單筆 PDF'}
+                                {pdfBusy ? t(lang, 'assess.pdfBusy') : t(lang, 'assess.pdfOne')}
                               </button>
                             </div>
                           </td>
@@ -462,12 +474,10 @@ export function AssessPage({ config }: Props) {
               disabled={pdfBusy}
               onClick={() => void exportPdf(() => printBatchReport(outcomes))}
             >
-              {pdfBusy ? '產生中…' : '下載全部 PDF'}
+              {pdfBusy ? t(lang, 'assess.pdfBusy') : t(lang, 'assess.pdfAll')}
             </button>
           </div>
-          <p className="footer-note">
-            會直接觸發瀏覽器下載 PDF（不開新視窗）。繁中離線可用。
-          </p>
+          <p className="footer-note">{t(lang, 'assess.pdfNote')}</p>
         </section>
       ) : null}
     </>

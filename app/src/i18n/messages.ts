@@ -1,0 +1,589 @@
+export type AppLanguage = 'zh-TW' | 'en'
+
+export type MessageKey =
+  | 'brandSub'
+  | 'nav.assess'
+  | 'nav.method'
+  | 'nav.tier2'
+  | 'nav.settings'
+  | 'nav.assessShort'
+  | 'nav.methodShort'
+  | 'nav.tier2Short'
+  | 'nav.settingsShort'
+  | 'lang.zh'
+  | 'lang.en'
+  | 'lang.label'
+  | 'assess.title'
+  | 'assess.lede'
+  | 'assess.itemNo'
+  | 'assess.itemNoOptional'
+  | 'assess.auto'
+  | 'assess.name'
+  | 'assess.namePh'
+  | 'assess.cas'
+  | 'assess.hMulti'
+  | 'assess.hPick'
+  | 'assess.hNone'
+  | 'assess.run'
+  | 'assess.addRow'
+  | 'assess.paste'
+  | 'assess.pasteClose'
+  | 'assess.loadSamples'
+  | 'assess.clear'
+  | 'assess.pasteHelp'
+  | 'assess.applyPaste'
+  | 'assess.pasteEmpty'
+  | 'assess.pasteBad'
+  | 'assess.needOne'
+  | 'assess.needNameCas'
+  | 'assess.results'
+  | 'assess.resultsLede'
+  | 'assess.colItem'
+  | 'assess.colName'
+  | 'assess.colCas'
+  | 'assess.colResult'
+  | 'assess.colBand'
+  | 'assess.pdfOne'
+  | 'assess.pdfAll'
+  | 'assess.pdfBusy'
+  | 'assess.pdfFail'
+  | 'assess.pdfNote'
+  | 'assess.hPrefix'
+  | 'assess.endpoint'
+  | 'assess.excluded'
+  | 'assess.needGestis'
+  | 'assess.pelLink'
+  | 'method.title'
+  | 'method.lede'
+  | 'method.order'
+  | 'method.order1'
+  | 'method.order2'
+  | 'method.order3'
+  | 'method.order4'
+  | 'method.limits'
+  | 'method.limit1'
+  | 'method.limit2'
+  | 'method.limit3'
+  | 'method.exclude'
+  | 'method.excludeBody'
+  | 'method.data'
+  | 'method.configNote'
+  | 'method.disclaimer'
+  | 'method.disclaimerBody'
+  | 'tier2.title'
+  | 'tier2.lede'
+  | 'tier2.what'
+  | 'tier2.whatBody'
+  | 'tier2.steps'
+  | 'tier2.step1'
+  | 'tier2.step2'
+  | 'tier2.step3'
+  | 'tier2.examples'
+  | 'tier2.examplesBody'
+  | 'tier2.notes'
+  | 'tier2.note1'
+  | 'tier2.note2'
+  | 'settings.title'
+  | 'settings.lede'
+  | 'settings.source'
+  | 'settings.builtin'
+  | 'settings.local'
+  | 'settings.mappingCount'
+  | 'settings.excludeCount'
+  | 'settings.pelCount'
+  | 'settings.sparse'
+  | 'settings.tab.mapping'
+  | 'settings.tab.excluded'
+  | 'settings.tab.pel'
+  | 'settings.tab.meta'
+  | 'settings.tab.files'
+  | 'settings.import'
+  | 'settings.export'
+  | 'settings.restore'
+  | 'settings.largeOn'
+  | 'settings.largeOff'
+  | 'settings.exported'
+  | 'settings.importOk'
+  | 'settings.importCancel'
+  | 'settings.importFail'
+  | 'settings.importJsonFail'
+  | 'settings.restored'
+  | 'settings.langSaved'
+  | 'settings.largeOnOk'
+  | 'settings.largeOffOk'
+  | 'settings.loadOrder'
+  | 'settings.addMapping'
+  | 'settings.editMapping'
+  | 'settings.hOption'
+  | 'settings.hOptionPh'
+  | 'settings.ghs'
+  | 'settings.ghsPh'
+  | 'settings.healthEndpoint'
+  | 'settings.healthEndpointPh'
+  | 'settings.notes'
+  | 'settings.cancelEdit'
+  | 'settings.searchMapping'
+  | 'settings.searchPh'
+  | 'settings.colH'
+  | 'settings.colEndpoint'
+  | 'settings.noData'
+  | 'settings.value'
+  | 'settings.schemaReadonly'
+  | 'settings.saveVersions'
+  | 'settings.lastImport'
+  | 'settings.versionUpdated'
+  | 'settings.mappingFieldsRequired'
+  | 'settings.hDup'
+  | 'settings.mappingAdded'
+  | 'settings.mappingUpdated'
+  | 'settings.mappingDeleted'
+  | 'settings.confirmImport'
+  | 'settings.confirmImportCur'
+  | 'settings.confirmImportNew'
+  | 'settings.confirmImportRows'
+  | 'settings.confirmRestore'
+  | 'settings.confirmDeleteMapping'
+  | 'settings.confirmDeleteItem'
+  | 'settings.enterValue'
+  | 'settings.alreadyExists'
+  | 'settings.itemAdded'
+  | 'settings.itemUpdated'
+  | 'settings.itemDeleted'
+  | 'settings.excludedTitle'
+  | 'settings.excludedHint'
+  | 'settings.excludedLabel'
+  | 'settings.excludedPh'
+  | 'settings.pelTitle'
+  | 'settings.pelHint'
+  | 'settings.pelLabel'
+  | 'settings.pelPh'
+  | 'settings.addWithTitle'
+  | 'settings.editN'
+  | 'engine.pel'
+  | 'engine.missingH'
+  | 'engine.notApplicable'
+  | 'engine.finalBand'
+  | 'engine.noBandUnmapped'
+  | 'engine.noBandEmpty'
+  | 'engine.excludeSeriesPhys'
+  | 'engine.excludeSeriesEnv'
+  | 'engine.excludeList'
+  | 'band.A'
+  | 'band.B'
+  | 'band.C'
+  | 'band.D'
+  | 'band.E'
+  | 'done'
+  | 'cancel'
+  | 'edit'
+  | 'delete'
+  | 'save'
+  | 'add'
+  | 'clear'
+
+const zh: Record<MessageKey, string> = {
+  brandSub: '職業暴露分級工具',
+  'nav.assess': '評估',
+  'nav.method': 'Tier I 使用說明',
+  'nav.tier2': 'Tier II 使用說明及範例',
+  'nav.settings': '設定',
+  'nav.assessShort': '評估',
+  'nav.methodShort': 'Tier I',
+  'nav.tier2Short': 'Tier II',
+  'nav.settingsShort': '設定',
+  'lang.zh': '中文',
+  'lang.en': 'English',
+  'lang.label': '語言',
+  'assess.title': '批次評估',
+  'assess.lede':
+    '條列輸入多筆化學品，一次全部計算。項次可留空，評估時自動遞增編號。H statement 依目前設定檔列出（含等級細項）；選「無」表示沒有危害。',
+  'assess.itemNo': '項次（選填）',
+  'assess.itemNoOptional': '項次',
+  'assess.auto': '自動',
+  'assess.name': '化學品名稱',
+  'assess.namePh': '名稱',
+  'assess.cas': 'CAS NO.',
+  'assess.hMulti': 'H statement（多選）',
+  'assess.hPick': '點選 H statement…',
+  'assess.hNone': '無',
+  'assess.run': '全部評估',
+  'assess.addRow': '新增一列',
+  'assess.paste': '貼上清單',
+  'assess.pasteClose': '關閉貼上',
+  'assess.loadSamples': '載入測試案例',
+  'assess.clear': '清空',
+  'assess.pasteHelp':
+    '每行一筆：項次［Tab 或 |］名稱［Tab 或 |］CAS［Tab 或 |］H statements（可貼 H314;H318）',
+  'assess.applyPaste': '套用貼上內容',
+  'assess.pasteEmpty': '貼上內容是空的',
+  'assess.pasteBad': '格式不符：{line}…（至少需要：項次、名稱、CAS）',
+  'assess.needOne': '請至少填寫一筆化學品',
+  'assess.needNameCas': '必填欄位不完整（名稱、CAS）',
+  'assess.results': '批次結果',
+  'assess.resultsLede': '點列可展開終點拆解；可一次下載全部 PDF 報告。',
+  'assess.colItem': '項次',
+  'assess.colName': '化學品',
+  'assess.colCas': 'CAS',
+  'assess.colResult': '結果',
+  'assess.colBand': 'Band',
+  'assess.pdfOne': '下載單筆 PDF',
+  'assess.pdfAll': '下載全部 PDF',
+  'assess.pdfBusy': '產生中…',
+  'assess.pdfFail': 'PDF 下載失敗，請再試一次',
+  'assess.pdfNote': '會直接觸發瀏覽器下載 PDF（不開新視窗）。繁中離線可用。',
+  'assess.hPrefix': 'H：',
+  'assess.endpoint': '終點拆解',
+  'assess.excluded': '已排除項目',
+  'assess.needGestis': '或請查詢德國 GESTIS 資料庫',
+  'assess.pelLink': '請參考：勞工作業場所容許暴露標準',
+  'method.title': 'Tier I 使用說明',
+  'method.lede':
+    '本工具依 NIOSH OEB Tier I 精神，以 GHS H-statement 進行定性篩選；適用於缺乏 OEL 的化學物質。',
+  'method.order': '決策順序',
+  'method.order1': 'CAS 在我國法定 PEL 清單 → 引導參考勞工作業場所容許暴露標準',
+  'method.order2': '未輸入 H statement → 無法推估',
+  'method.order3': 'H statement 為「無」→ 不適用 Tier I',
+  'method.order4': '其餘 → 排除低關聯危害後，取最嚴苛 Band（E > D > C）',
+  'method.limits': 'Tier I 限制',
+  'method.limit1': '可能高估危害；無法分配 A／B 級',
+  'method.limit2': '無可用 GHS／H-statement 時無法完成 Tier I',
+  'method.limit3': '僅為風險管理起點，非終局定量評估',
+  'method.exclude': '排除 H-code',
+  'method.excludeBody': '物理危害 H200 系列、環境危害 H400 系列，以及：',
+  'method.data': '對照資料',
+  'method.configNote':
+    '公開站僅內建精簡示範映射。組織完整 H→Band 規則（含等級細項）請以設定檔 .oeb.json 匯入；請勿將完整對照表提交至公開 git。',
+  'method.disclaimer': '免責聲明',
+  'method.disclaimerBody':
+    '工具輸出為風險管理決策輔助，不構成法律或專業意見。PEL 與 GHS 資料應由合格人員核對 SDS 與官方來源。',
+  'tier2.title': 'Tier II 使用說明及範例',
+  'tier2.lede': '本頁目前僅預留說明版面；正式內容稍後補上。以下區塊可依實際文件替換。',
+  'tier2.what': '什麼是 Tier II',
+  'tier2.whatBody': '（待補）說明 Tier II 與 Tier I 的差異、適用時機與所需資料類型。',
+  'tier2.steps': '使用步驟',
+  'tier2.step1': '（待補）步驟一',
+  'tier2.step2': '（待補）步驟二',
+  'tier2.step3': '（待補）步驟三',
+  'tier2.examples': '範例',
+  'tier2.examplesBody': '（待補）可放置一至數則範例：物質、輸入資料、預期結果與解讀重點。',
+  'tier2.notes': '注意事項',
+  'tier2.note1': '（待補）限制或常見誤用',
+  'tier2.note2': '（待補）與專業評估的關係',
+  'settings.title': '設定',
+  'settings.lede':
+    '可在此切換語言、維護對照資料，或匯入／匯出 .oeb.json。完整 know-how 建議只放本機，勿推上公開 repo。',
+  'settings.source': '來源',
+  'settings.builtin': '內建預設（公開精簡）',
+  'settings.local': '本機／已匯入',
+  'settings.mappingCount': '映射',
+  'settings.excludeCount': '排除',
+  'settings.pelCount': 'PEL',
+  'settings.sparse':
+    '目前映射較精簡。可在「H→Band 映射」手動新增，或於「匯入／匯出」載入完整設定檔。',
+  'settings.tab.mapping': 'H→Band 映射',
+  'settings.tab.excluded': '排除碼',
+  'settings.tab.pel': 'PEL CAS',
+  'settings.tab.meta': '版本資訊',
+  'settings.tab.files': '匯入／匯出',
+  'settings.import': '匯入設定檔',
+  'settings.export': '匯出設定檔',
+  'settings.restore': '恢復預設',
+  'settings.largeOn': '開啟大字級',
+  'settings.largeOff': '關閉大字級',
+  'settings.exported': '已匯出目前設定檔',
+  'settings.importOk': '設定檔已匯入並套用',
+  'settings.importCancel': '已取消匯入，維持原設定',
+  'settings.importFail': '匯入失敗',
+  'settings.importJsonFail': '匯入失敗：JSON 格式錯誤',
+  'settings.restored': '已恢復內建預設',
+  'settings.langSaved': '語言已更新',
+  'settings.largeOnOk': '已開啟大字級',
+  'settings.largeOffOk': '已關閉大字級',
+  'settings.loadOrder':
+    '載入順序：內建預設 → localStorage → 匯入／UI 編輯（最高優先）。匯出可備份本機 CRUD 結果。',
+  'settings.addMapping': '新增映射',
+  'settings.editMapping': '編輯映射 #{n}',
+  'settings.hOption': 'H 選項（可含細項）',
+  'settings.hOptionPh': '例如 H317 1B（皮膚）',
+  'settings.ghs': 'GHS 分類',
+  'settings.ghsPh': '例如 Skin Sens. 1B',
+  'settings.healthEndpoint': '健康終點',
+  'settings.healthEndpointPh': '例如 皮膚致敏',
+  'settings.notes': '備註（選填）',
+  'settings.cancelEdit': '取消編輯',
+  'settings.searchMapping': '搜尋映射',
+  'settings.searchPh': 'H-code / GHS / 終點 / Band',
+  'settings.colH': 'H 選項',
+  'settings.colEndpoint': '終點',
+  'settings.noData': '尚無資料',
+  'settings.value': '值',
+  'settings.schemaReadonly': 'schemaVersion（唯讀）',
+  'settings.saveVersions': '儲存版本資訊',
+  'settings.lastImport': '最後匯入／套用：{time}',
+  'settings.versionUpdated': '已更新版本資訊',
+  'settings.mappingFieldsRequired': '請填寫 H 選項、GHS、健康終點',
+  'settings.hDup': 'H 選項「{code}」已存在（第 {n} 筆）',
+  'settings.mappingAdded': '已新增映射',
+  'settings.mappingUpdated': '已更新映射',
+  'settings.mappingDeleted': '已刪除映射',
+  'settings.confirmImport': '確定要以匯入檔覆蓋目前設定？',
+  'settings.confirmImportCur': '目前 mappingVersion：{v}',
+  'settings.confirmImportNew': '匯入 mappingVersion：{v}',
+  'settings.confirmImportRows': '目前映射筆數：{from} → {to}',
+  'settings.confirmRestore': '確定恢復內建預設？將清除本機覆蓋設定。',
+  'settings.confirmDeleteMapping': '刪除映射「{code}」？',
+  'settings.confirmDeleteItem': '刪除「{value}」？',
+  'settings.enterValue': '請輸入{label}',
+  'settings.alreadyExists': '「{value}」已存在',
+  'settings.itemAdded': '已新增{label}',
+  'settings.itemUpdated': '已更新{label}',
+  'settings.itemDeleted': '已刪除',
+  'settings.excludedTitle': '排除 H-code',
+  'settings.excludedHint': '整類 H200／H400 由引擎自動排除；此處維護個別排除碼。',
+  'settings.excludedLabel': '排除碼',
+  'settings.excludedPh': '例如 H303',
+  'settings.pelTitle': 'PEL CAS 清單',
+  'settings.pelHint': '清單內 CAS 評估時優先顯示「請參考：勞工作業場所容許暴露標準」。',
+  'settings.pelLabel': 'CAS',
+  'settings.pelPh': '例如 50-00-0',
+  'settings.addWithTitle': '新增{title}',
+  'settings.editN': '編輯 #{n}',
+  'engine.pel': '請參考：勞工作業場所容許暴露標準',
+  'engine.missingH': '缺少 H statement，無法進行 OEB 推估',
+  'engine.notApplicable': '不適用 OEB Tier I 分類模型',
+  'engine.finalBand': 'Tier I 最終分級：{band} 級',
+  'engine.noBandUnmapped':
+    '無法對應有效健康危害 H-code（未映射：{codes}）。請確認已匯入完整設定檔，或查詢 GESTIS。',
+  'engine.noBandEmpty': '輸入之 H-code 皆被排除或無法映射，無法分配 OEB Band。建議查詢 GESTIS。',
+  'engine.excludeSeriesPhys': '物理危害（H200 系列）',
+  'engine.excludeSeriesEnv': '環境危害（H400 系列）',
+  'engine.excludeList': '與職業暴露關聯性低（排除清單）',
+  'band.A': 'A級：Tier I 通常無法分配（方法論限制）',
+  'band.B': 'B級：Tier I 通常無法分配（方法論限制）',
+  'band.C': 'C級：粒狀物 > 0.1 至 ≤ 1 mg/m³；氣狀物 > 1 至 ≤ 10 ppm',
+  'band.D': 'D級：粒狀物 > 0.01 至 ≤ 0.1 mg/m³；氣狀物 > 0.1 至 ≤ 1 ppm',
+  'band.E': 'E級：粒狀物 ≤ 0.01 mg/m³；氣狀物 ≤ 0.1 ppm',
+  done: '完成',
+  cancel: '取消',
+  edit: '編輯',
+  delete: '刪除',
+  save: '儲存變更',
+  add: '新增',
+  clear: '清除',
+}
+
+const en: Record<MessageKey, string> = {
+  brandSub: 'Occupational Exposure Banding',
+  'nav.assess': 'Assess',
+  'nav.method': 'Tier I Guide',
+  'nav.tier2': 'Tier II Guide & Examples',
+  'nav.settings': 'Settings',
+  'nav.assessShort': 'Assess',
+  'nav.methodShort': 'Tier I',
+  'nav.tier2Short': 'Tier II',
+  'nav.settingsShort': 'Settings',
+  'lang.zh': '中文',
+  'lang.en': 'English',
+  'lang.label': 'Language',
+  'assess.title': 'Batch assessment',
+  'assess.lede':
+    'Enter one or more chemicals in rows and evaluate all at once. Item no. is optional and auto-numbered when blank. H statements come from the active config (including category variants). Choose “None” if there is no hazard statement.',
+  'assess.itemNo': 'Item no. (optional)',
+  'assess.itemNoOptional': 'Item no.',
+  'assess.auto': 'Auto',
+  'assess.name': 'Chemical name',
+  'assess.namePh': 'Name',
+  'assess.cas': 'CAS NO.',
+  'assess.hMulti': 'H statements (multi-select)',
+  'assess.hPick': 'Select H statements…',
+  'assess.hNone': 'None',
+  'assess.run': 'Evaluate all',
+  'assess.addRow': 'Add row',
+  'assess.paste': 'Paste list',
+  'assess.pasteClose': 'Close paste',
+  'assess.loadSamples': 'Load test cases',
+  'assess.clear': 'Clear',
+  'assess.pasteHelp':
+    'One row per line: item [Tab or |] name [Tab or |] CAS [Tab or |] H statements (e.g. H314;H318)',
+  'assess.applyPaste': 'Apply paste',
+  'assess.pasteEmpty': 'Paste content is empty',
+  'assess.pasteBad': 'Bad format: {line}… (need at least: item, name, CAS)',
+  'assess.needOne': 'Please fill at least one chemical row',
+  'assess.needNameCas': 'Required fields incomplete (name, CAS)',
+  'assess.results': 'Batch results',
+  'assess.resultsLede': 'Click a row to expand endpoint details; download PDF for all or one.',
+  'assess.colItem': 'Item',
+  'assess.colName': 'Chemical',
+  'assess.colCas': 'CAS',
+  'assess.colResult': 'Result',
+  'assess.colBand': 'Band',
+  'assess.pdfOne': 'Download PDF (one)',
+  'assess.pdfAll': 'Download PDF (all)',
+  'assess.pdfBusy': 'Generating…',
+  'assess.pdfFail': 'PDF download failed. Please try again.',
+  'assess.pdfNote': 'Triggers a direct download (no print window). Works offline with system fonts.',
+  'assess.hPrefix': 'H: ',
+  'assess.endpoint': 'Endpoint breakdown',
+  'assess.excluded': 'Excluded codes',
+  'assess.needGestis': 'Or consult the German GESTIS database',
+  'assess.pelLink': 'Please refer to: Standards of Permissible Exposure Limits (TW)',
+  'method.title': 'Tier I guide',
+  'method.lede':
+    'This tool follows NIOSH OEB Tier I qualitative screening using GHS H-statements, for substances without an OEL.',
+  'method.order': 'Decision order',
+  'method.order1': 'CAS on Taiwan PEL list → refer to Permissible Exposure Limits standard',
+  'method.order2': 'No H statement → cannot estimate',
+  'method.order3': 'H statement is “None” → Tier I not applicable',
+  'method.order4': 'Otherwise → exclude low-relevance hazards, then take the most severe band (E > D > C)',
+  'method.limits': 'Tier I limitations',
+  'method.limit1': 'May overestimate hazard; cannot assign bands A/B',
+  'method.limit2': 'Cannot complete Tier I without usable GHS/H-statements',
+  'method.limit3': 'A risk-management starting point, not a final quantitative assessment',
+  'method.exclude': 'Excluded H-codes',
+  'method.excludeBody': 'Physical H200 series, environmental H400 series, and:',
+  'method.data': 'Mapping data',
+  'method.configNote':
+    'The public site only ships a minimal demo mapping. Import a full organizational .oeb.json for complete H→band rules (including category variants). Do not publish full proprietary tables to public git.',
+  'method.disclaimer': 'Disclaimer',
+  'method.disclaimerBody':
+    'Output is decision support only, not legal or professional advice. Qualified personnel should verify PEL and GHS data against SDS and official sources.',
+  'tier2.title': 'Tier II guide & examples',
+  'tier2.lede': 'Layout placeholder only; formal content to be filled later.',
+  'tier2.what': 'What is Tier II',
+  'tier2.whatBody': '(TBD) Differences from Tier I, when to use it, and data needed.',
+  'tier2.steps': 'How to use',
+  'tier2.step1': '(TBD) Step 1',
+  'tier2.step2': '(TBD) Step 2',
+  'tier2.step3': '(TBD) Step 3',
+  'tier2.examples': 'Examples',
+  'tier2.examplesBody': '(TBD) Substance, inputs, expected outcome, interpretation.',
+  'tier2.notes': 'Notes',
+  'tier2.note1': '(TBD) Limits or common misuse',
+  'tier2.note2': '(TBD) Relation to professional assessment',
+  'settings.title': 'Settings',
+  'settings.lede':
+    'Switch language, maintain mapping data, or import/export .oeb.json. Keep full know-how local — do not push proprietary bundles to a public repo.',
+  'settings.source': 'Source',
+  'settings.builtin': 'Built-in (public demo)',
+  'settings.local': 'Local / imported',
+  'settings.mappingCount': 'Mapping',
+  'settings.excludeCount': 'Excluded',
+  'settings.pelCount': 'PEL',
+  'settings.sparse':
+    'Mapping is still sparse. Add rows under “H→Band mapping” or import a full config under Import/Export.',
+  'settings.tab.mapping': 'H→Band mapping',
+  'settings.tab.excluded': 'Excluded codes',
+  'settings.tab.pel': 'PEL CAS',
+  'settings.tab.meta': 'Versions',
+  'settings.tab.files': 'Import / Export',
+  'settings.import': 'Import config',
+  'settings.export': 'Export config',
+  'settings.restore': 'Restore defaults',
+  'settings.largeOn': 'Large text on',
+  'settings.largeOff': 'Large text off',
+  'settings.exported': 'Config exported',
+  'settings.importOk': 'Config imported and applied',
+  'settings.importCancel': 'Import cancelled; previous config kept',
+  'settings.importFail': 'Import failed',
+  'settings.importJsonFail': 'Import failed: invalid JSON',
+  'settings.restored': 'Built-in defaults restored',
+  'settings.langSaved': 'Language updated',
+  'settings.largeOnOk': 'Large text enabled',
+  'settings.largeOffOk': 'Large text disabled',
+  'settings.loadOrder':
+    'Load order: built-in defaults → localStorage → import / UI edits (highest priority). Export backs up local CRUD changes.',
+  'settings.addMapping': 'Add mapping',
+  'settings.editMapping': 'Edit mapping #{n}',
+  'settings.hOption': 'H option (variants OK)',
+  'settings.hOptionPh': 'e.g. H317 1B (skin)',
+  'settings.ghs': 'GHS category',
+  'settings.ghsPh': 'e.g. Skin Sens. 1B',
+  'settings.healthEndpoint': 'Health endpoint',
+  'settings.healthEndpointPh': 'e.g. skin sensitization',
+  'settings.notes': 'Notes (optional)',
+  'settings.cancelEdit': 'Cancel edit',
+  'settings.searchMapping': 'Search mapping',
+  'settings.searchPh': 'H-code / GHS / endpoint / Band',
+  'settings.colH': 'H option',
+  'settings.colEndpoint': 'Endpoint',
+  'settings.noData': 'No data',
+  'settings.value': 'Value',
+  'settings.schemaReadonly': 'schemaVersion (read-only)',
+  'settings.saveVersions': 'Save version info',
+  'settings.lastImport': 'Last import / apply: {time}',
+  'settings.versionUpdated': 'Version info updated',
+  'settings.mappingFieldsRequired': 'Fill H option, GHS, and health endpoint',
+  'settings.hDup': 'H option “{code}” already exists (row {n})',
+  'settings.mappingAdded': 'Mapping added',
+  'settings.mappingUpdated': 'Mapping updated',
+  'settings.mappingDeleted': 'Mapping deleted',
+  'settings.confirmImport': 'Overwrite current settings with the imported file?',
+  'settings.confirmImportCur': 'Current mappingVersion: {v}',
+  'settings.confirmImportNew': 'Import mappingVersion: {v}',
+  'settings.confirmImportRows': 'Mapping rows: {from} → {to}',
+  'settings.confirmRestore': 'Restore built-in defaults? This clears local overrides.',
+  'settings.confirmDeleteMapping': 'Delete mapping “{code}”?',
+  'settings.confirmDeleteItem': 'Delete “{value}”?',
+  'settings.enterValue': 'Enter {label}',
+  'settings.alreadyExists': '“{value}” already exists',
+  'settings.itemAdded': 'Added {label}',
+  'settings.itemUpdated': 'Updated {label}',
+  'settings.itemDeleted': 'Deleted',
+  'settings.excludedTitle': 'Excluded H-codes',
+  'settings.excludedHint':
+    'H200/H400 series are auto-excluded by the engine; maintain individual codes here.',
+  'settings.excludedLabel': 'excluded code',
+  'settings.excludedPh': 'e.g. H303',
+  'settings.pelTitle': 'PEL CAS list',
+  'settings.pelHint': 'CAS on this list show the TW PEL reference first.',
+  'settings.pelLabel': 'CAS',
+  'settings.pelPh': 'e.g. 50-00-0',
+  'settings.addWithTitle': 'Add {title}',
+  'settings.editN': 'Edit #{n}',
+  'engine.pel': 'Please refer to: Standards of Permissible Exposure Limits (Taiwan)',
+  'engine.missingH': 'Missing H statement; cannot estimate OEB',
+  'engine.notApplicable': 'Not applicable to OEB Tier I classification model',
+  'engine.finalBand': 'Tier I final band: {band}',
+  'engine.noBandUnmapped':
+    'No mappable health H-codes (unmapped: {codes}). Import a full config or consult GESTIS.',
+  'engine.noBandEmpty':
+    'All H-codes were excluded or unmapped; cannot assign an OEB band. Consult GESTIS.',
+  'engine.excludeSeriesPhys': 'Physical hazards (H200 series)',
+  'engine.excludeSeriesEnv': 'Environmental hazards (H400 series)',
+  'engine.excludeList': 'Low occupational relevance (exclusion list)',
+  'band.A': 'Band A: Tier I typically cannot assign (method limit)',
+  'band.B': 'Band B: Tier I typically cannot assign (method limit)',
+  'band.C': 'Band C: particulate > 0.1 to ≤ 1 mg/m³; vapor > 1 to ≤ 10 ppm',
+  'band.D': 'Band D: particulate > 0.01 to ≤ 0.1 mg/m³; vapor > 0.1 to ≤ 1 ppm',
+  'band.E': 'Band E: particulate ≤ 0.01 mg/m³; vapor ≤ 0.1 ppm',
+  done: 'Done',
+  cancel: 'Cancel',
+  edit: 'Edit',
+  delete: 'Delete',
+  save: 'Save',
+  add: 'Add',
+  clear: 'Clear',
+}
+
+const catalogs: Record<AppLanguage, Record<MessageKey, string>> = {
+  'zh-TW': zh,
+  en,
+}
+
+export function t(
+  lang: AppLanguage,
+  key: MessageKey,
+  vars?: Record<string, string>,
+): string {
+  let s = catalogs[lang]?.[key] ?? catalogs['zh-TW'][key] ?? key
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      s = s.replaceAll(`{${k}}`, v)
+    }
+  }
+  return s
+}
+
+export function isAppLanguage(v: unknown): v is AppLanguage {
+  return v === 'zh-TW' || v === 'en'
+}

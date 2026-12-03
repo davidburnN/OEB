@@ -5,7 +5,9 @@ import type {
   EndpointResult,
   PolicyData,
 } from '../types'
-import { BAND_DISPLAY, PEL_TW_URL } from '../data/defaults'
+import type { AppLanguage } from '../i18n/messages'
+import { t } from '../i18n/messages'
+import { PEL_TW_URL } from '../data/defaults'
 
 const BAND_RANK: Record<Band, number> = {
   A: 1,
@@ -29,11 +31,9 @@ function hPrefix(code: string): string {
   return m ? m[0] : normalizeHKey(code)
 }
 
-function isSeriesExcluded(code: string): string | null {
-  const prefix = hPrefix(code)
-  if (/^H2\d{2}$/.test(prefix)) return '物理危害（H200 系列）'
-  if (/^H4\d{2}$/.test(prefix)) return '環境危害（H400 系列）'
-  return null
+function isNone(code: string): boolean {
+  const u = code.trim().toUpperCase()
+  return code.trim() === '無' || u === 'NONE' || u === 'NA'
 }
 
 export function maxSeverity(bands: Band[]): Band {
@@ -43,6 +43,7 @@ export function maxSeverity(bands: Band[]): Band {
 export function evaluateTier1(
   input: AssessmentInput,
   policy: PolicyData,
+  lang: AppLanguage = 'zh-TW',
 ): AssessmentResult {
   const created_at = new Date().toISOString()
   const cas = normalizeCas(input.cas_rn)
@@ -52,7 +53,7 @@ export function evaluateTier1(
   if (cas && policy.pelTwCasList.map(normalizeCas).includes(cas)) {
     return {
       result_type: 'pel_reference',
-      message: '請參考：勞工作業場所容許暴露標準',
+      message: t(lang, 'engine.pel'),
       endpoint_breakdown: [],
       excluded_codes: [],
       show_pel_link: true,
@@ -65,7 +66,7 @@ export function evaluateTier1(
   if (rawCodes.length === 0) {
     return {
       result_type: 'missing_h',
-      message: '缺少 H statement，無法進行 OEB 推估',
+      message: t(lang, 'engine.missingH'),
       endpoint_breakdown: [],
       excluded_codes: [],
       show_pel_link: false,
@@ -74,11 +75,11 @@ export function evaluateTier1(
     }
   }
 
-  // 3. Explicit 「無」
-  if (rawCodes.length === 1 && (rawCodes[0] === '無' || rawCodes[0].toUpperCase() === 'NONE')) {
+  // 3. Explicit 「無」/None
+  if (rawCodes.length === 1 && isNone(rawCodes[0])) {
     return {
       result_type: 'not_applicable',
-      message: '不適用 OEB Tier I 分類模型',
+      message: t(lang, 'engine.notApplicable'),
       endpoint_breakdown: [],
       excluded_codes: [],
       show_pel_link: false,
@@ -98,17 +99,20 @@ export function evaluateTier1(
   const unmapped: string[] = []
 
   for (const raw of rawCodes) {
-    if (raw === '無') continue
+    if (isNone(raw)) continue
     const key = normalizeHKey(raw)
     const prefix = hPrefix(raw)
 
-    const seriesReason = isSeriesExcluded(raw)
-    if (seriesReason) {
-      excluded_codes.push({ code: raw, reason: seriesReason })
+    if (/^H2\d{2}$/.test(prefix)) {
+      excluded_codes.push({ code: raw, reason: t(lang, 'engine.excludeSeriesPhys') })
+      continue
+    }
+    if (/^H4\d{2}$/.test(prefix)) {
+      excluded_codes.push({ code: raw, reason: t(lang, 'engine.excludeSeriesEnv') })
       continue
     }
     if (excludedList.has(key) || excludedList.has(prefix)) {
-      excluded_codes.push({ code: raw, reason: '與職業暴露關聯性低（排除清單）' })
+      excluded_codes.push({ code: raw, reason: t(lang, 'engine.excludeList') })
       continue
     }
 
@@ -131,8 +135,8 @@ export function evaluateTier1(
       result_type: 'no_band',
       message:
         unmapped.length > 0
-          ? `無法對應有效健康危害 H-code（未映射：${unmapped.join(', ')}）。請確認已匯入完整設定檔，或查詢 GESTIS。`
-          : '輸入之 H-code 皆被排除或無法映射，無法分配 OEB Band。建議查詢 GESTIS。',
+          ? t(lang, 'engine.noBandUnmapped', { codes: unmapped.join(', ') })
+          : t(lang, 'engine.noBandEmpty'),
       endpoint_breakdown: [],
       excluded_codes,
       show_pel_link: false,
@@ -146,9 +150,9 @@ export function evaluateTier1(
 
   return {
     result_type: 'band',
-    message: `Tier I 最終分級：${final} 級`,
+    message: t(lang, 'engine.finalBand', { band: final }),
     tier1_band: final,
-    band_display: BAND_DISPLAY[final],
+    band_display: t(lang, `band.${final}`),
     endpoint_breakdown,
     excluded_codes,
     show_pel_link: false,

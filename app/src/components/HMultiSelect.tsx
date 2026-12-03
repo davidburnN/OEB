@@ -13,6 +13,10 @@ interface Props {
   options: string[]
   onChange: (next: string[]) => void
   ariaLabel?: string
+  pickPlaceholder?: string
+  noneLabel?: string
+  doneLabel?: string
+  clearLabel?: string
 }
 
 function panelPosition(trigger: HTMLElement): CSSProperties {
@@ -32,7 +36,16 @@ function panelPosition(trigger: HTMLElement): CSSProperties {
   }
 }
 
-export function HMultiSelect({ value, options, onChange, ariaLabel }: Props) {
+export function HMultiSelect({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  pickPlaceholder = '點選 H statement…',
+  noneLabel = '無',
+  doneLabel = '完成',
+  clearLabel = '清除',
+}: Props) {
   const [open, setOpen] = useState(false)
   const [panelStyle, setPanelStyle] = useState<CSSProperties>({})
   const rootRef = useRef<HTMLDivElement>(null)
@@ -84,11 +97,15 @@ export function HMultiSelect({ value, options, onChange, ariaLabel }: Props) {
     }
   }
 
+  function optionLabel(code: string): string {
+    return code === '無' ? noneLabel : code
+  }
+
   const label =
     value.length === 0
-      ? '點選 H statement…'
+      ? pickPlaceholder
       : value.includes('無')
-        ? '無'
+        ? noneLabel
         : value.join('; ')
 
   return (
@@ -119,10 +136,10 @@ export function HMultiSelect({ value, options, onChange, ariaLabel }: Props) {
             >
               <div className="h-multi-toolbar">
                 <button type="button" className="btn-link" onClick={() => onChange([])}>
-                  清除
+                  {clearLabel}
                 </button>
                 <button type="button" className="btn-link" onClick={() => setOpen(false)}>
-                  完成
+                  {doneLabel}
                 </button>
               </div>
               <div className="h-multi-grid">
@@ -137,7 +154,7 @@ export function HMultiSelect({ value, options, onChange, ariaLabel }: Props) {
                       className={`h-chip ${checked ? 'is-checked' : ''}`}
                       onClick={() => toggle(code)}
                     >
-                      {code}
+                      {optionLabel(code)}
                     </button>
                   )
                 })}
