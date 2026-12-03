@@ -48,6 +48,9 @@ export interface AssessmentResult {
   message: string
   tier1_band?: Band
   band_display?: string
+  unmapped_codes?: string[]
+  tier2_guidance?: string
+  recommend_tier2?: boolean
   endpoint_breakdown: EndpointResult[]
   excluded_codes: Array<{ code: string; reason: string }>
   show_pel_link: boolean

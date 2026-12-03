@@ -1,7 +1,7 @@
 import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
 import type { AssessmentInput, AssessmentResult } from '../types'
-import { GESTIS_URL, PEL_TW_URL } from '../data/defaults'
+import { GESTIS_URL, NIOSH_TIER2_URL, PEL_TW_URL } from '../data/defaults'
 
 type BatchItem = { input: AssessmentInput; result: AssessmentResult }
 
@@ -125,6 +125,8 @@ function singleSection(input: AssessmentInput, result: AssessmentResult, index?:
     <div style="border:1px solid #cbb89a;padding:14px;margin:12px 0;border-radius:8px;background:#faf6ef;">
       <p style="font-size:17px;font-weight:700;margin:0 0 6px;">${escapeHtml(result.message)}</p>
       ${result.band_display ? `<p style="margin:0;">${escapeHtml(result.band_display)}</p>` : ''}
+      ${result.unmapped_codes?.length ? `<p>未納入判定的 H-code：${escapeHtml(result.unmapped_codes.join(', '))}</p>` : ''}
+      ${result.tier2_guidance ? `<p>${escapeHtml(result.tier2_guidance)}</p>` : ''}
     </div>
     ${
       breakdown
@@ -145,7 +147,8 @@ function singleSection(input: AssessmentInput, result: AssessmentResult, index?:
     <ul>
       ${result.show_pel_link ? `<li>請參考：勞工作業場所容許暴露標準 — ${escapeHtml(PEL_TW_URL)}</li>` : ''}
       ${result.show_gestis_link ? `<li>或請查詢德國 GESTIS 資料庫 — ${escapeHtml(GESTIS_URL)}</li>` : ''}
-      ${!result.show_pel_link && !result.show_gestis_link ? '<li>無需外部查詢連結</li>' : ''}
+      ${result.recommend_tier2 ? `<li>NIOSH Tier II — ${escapeHtml(NIOSH_TIER2_URL)}</li>` : ''}
+      ${!result.show_pel_link && !result.show_gestis_link && !result.recommend_tier2 ? '<li>無需外部查詢連結</li>' : ''}
     </ul>
   </section>`
 }

@@ -170,6 +170,10 @@ export type MessageKey =
   | 'engine.excludeSeriesEnv'
   | 'engine.excludeList'
   | 'assess.form'
+  | 'assess.unmapped'
+  | 'assess.nioshTier2'
+  | 'engine.tier2Required'
+  | 'engine.tier2Optional'
   | 'assess.formUnknown'
   | 'assess.particulate'
   | 'assess.vapor'
@@ -365,6 +369,10 @@ const zh: Record<MessageKey, string> = {
   'engine.excludeSeriesEnv': '環境危害（H400 系列）',
   'engine.excludeList': '與職業暴露關聯性低（排除清單）',
   'assess.form': '物理型態',
+  'assess.unmapped': '以下 H-code 未納入判定：{codes}',
+  'assess.nioshTier2': 'NIOSH Tier II 評估指引',
+  'engine.tier2Required': '如已確認沒有適用 OEL，請接續 Tier II 評估。',
+  'engine.tier2Optional': '已達 Tier I 最嚴格的 E 級，可在此結束分級。',
   'assess.formUnknown': '未指定',
   'assess.particulate': '粉塵／微粒',
   'assess.vapor': '氣體／蒸氣',
@@ -563,6 +571,10 @@ const en: Record<MessageKey, string> = {
   'engine.excludeSeriesEnv': 'Environmental hazards (H400 series)',
   'engine.excludeList': 'Low occupational relevance (exclusion list)',
   'assess.form': 'Physical form',
+  'assess.unmapped': 'H-codes not evaluated: {codes}',
+  'assess.nioshTier2': 'NIOSH Tier II guidance',
+  'engine.tier2Required': 'Continue to Tier II if no applicable OEL is available.',
+  'engine.tier2Optional': 'Band E is the most stringent Tier I band. Banding may stop here.',
   'assess.formUnknown': 'Unspecified',
   'assess.particulate': 'Dust / particulate',
   'assess.vapor': 'Gas / vapor',

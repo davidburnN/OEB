@@ -58,6 +58,8 @@ export const PEL_TW_URL =
 export const GESTIS_URL = 'https://ilv.ifa.dguv.de/'
 export const NIOSH_URL = 'https://www.cdc.gov/niosh/docs/2019-132/default.html'
 
+export const NIOSH_TIER2_URL = 'https://wwwn.cdc.gov/niosh-oeb/TierTwo/Overview'
+
 export const BAND_DISPLAY: Record<Band, string> = {
   A: 'A級：Tier I 通常無法分配（方法論限制）',
   B: 'B級：Tier I 通常無法分配（方法論限制）',

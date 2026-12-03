@@ -68,6 +68,8 @@ export function evaluateTier1(
     return {
       result_type: 'missing_h',
       message: t(lang, 'engine.missingH'),
+      tier2_guidance: t(lang, 'engine.tier2Required'),
+      recommend_tier2: true,
       endpoint_breakdown: [],
       excluded_codes: [],
       show_pel_link: false,
@@ -81,6 +83,8 @@ export function evaluateTier1(
     return {
       result_type: 'not_applicable',
       message: t(lang, 'engine.notApplicable'),
+      tier2_guidance: t(lang, 'engine.tier2Required'),
+      recommend_tier2: true,
       endpoint_breakdown: [],
       excluded_codes: [],
       show_pel_link: false,
@@ -138,6 +142,9 @@ export function evaluateTier1(
         unmapped.length > 0
           ? t(lang, 'engine.noBandUnmapped', { codes: unmapped.join(', ') })
           : t(lang, 'engine.noBandEmpty'),
+      unmapped_codes: unmapped,
+      tier2_guidance: t(lang, 'engine.tier2Required'),
+      recommend_tier2: true,
       endpoint_breakdown: [],
       excluded_codes,
       show_pel_link: false,
@@ -154,6 +161,9 @@ export function evaluateTier1(
     message: t(lang, 'engine.finalBand', { band: final }),
     tier1_band: final,
     band_display: formatBand(final, input.physical_form, lang),
+    unmapped_codes: unmapped,
+    recommend_tier2: final !== 'E',
+    tier2_guidance: t(lang, final === 'E' ? 'engine.tier2Optional' : 'engine.tier2Required'),
     endpoint_breakdown,
     excluded_codes,
     show_pel_link: false,

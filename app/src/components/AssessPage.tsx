@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent, Fragment } from 'react'
 import type { AssessmentInput, AssessmentResult, PhysicalForm, RuntimeConfig } from '../types'
-import { GESTIS_URL, PEL_TW_URL, listSelectableHCodes } from '../data/defaults'
+import { GESTIS_URL, NIOSH_TIER2_URL, PEL_TW_URL, listSelectableHCodes } from '../data/defaults'
 import { evaluateTier1 } from '../engine/tier1'
 import { printAssessmentReport, printBatchReport } from '../lib/pdf'
 import { parseHText } from '../lib/hText'
@@ -393,7 +393,12 @@ export function AssessPage({ config }: Props) {
                         <td>{o.input.item_no || '—'}</td>
                         <td>{o.input.substance_name || '—'}</td>
                         <td>{o.input.cas_rn || '—'}</td>
-                        <td>{o.result.message}</td>
+                        <td>
+                          {o.result.message}
+                          {!!o.result.unmapped_codes?.length && (
+                            <p>{t(lang, 'assess.unmapped', { codes: o.result.unmapped_codes.join(', ') })}</p>
+                          )}
+                        </td>
                         <td>
                           {o.result.tier1_band ? (
                             <span className="pill">{o.result.tier1_band}</span>
@@ -441,7 +446,15 @@ export function AssessPage({ config }: Props) {
                                 ))}
                               </ul>
                             ) : null}
+                            {o.result.tier2_guidance && <p>{o.result.tier2_guidance}</p>}
                             <ul className="method-list">
+                              {o.result.recommend_tier2 && (
+                                <li>
+                                  <a href={NIOSH_TIER2_URL} target="_blank" rel="noreferrer">
+                                    {t(lang, 'assess.nioshTier2')}
+                                  </a>
+                                </li>
+                              )}
                               {o.result.show_pel_link ? (
                                 <li>
                                   <a href={PEL_TW_URL} target="_blank" rel="noreferrer">
