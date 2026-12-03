@@ -119,6 +119,7 @@ function singleSection(input: AssessmentInput, result: AssessmentResult, index?:
       <p><strong>項次</strong>：${escapeHtml(input.item_no)}</p>
       <p><strong>化學品</strong>：${escapeHtml(input.substance_name)}</p>
       <p><strong>CAS NO.</strong>：${escapeHtml(input.cas_rn)}</p>
+      <p><strong>物理型態</strong>：${input.physical_form === 'particulate' ? '粉塵／微粒' : input.physical_form === 'vapor' ? '氣體／蒸氣' : '未指定'}</p>
       <p><strong>H statement</strong>：${escapeHtml(input.h_statements.join('; ') || '（空）')}</p>
     </div>
     <div style="border:1px solid #cbb89a;padding:14px;margin:12px 0;border-radius:8px;background:#faf6ef;">

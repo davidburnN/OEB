@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, Fragment } from 'react'
-import type { AssessmentInput, AssessmentResult, RuntimeConfig } from '../types'
+import type { AssessmentInput, AssessmentResult, PhysicalForm, RuntimeConfig } from '../types'
 import { GESTIS_URL, PEL_TW_URL, listSelectableHCodes } from '../data/defaults'
 import { evaluateTier1 } from '../engine/tier1'
 import { printAssessmentReport, printBatchReport } from '../lib/pdf'
@@ -19,6 +19,7 @@ interface RowDraft {
   substance_name: string
   cas_rn: string
   h_statements: string[]
+  physical_form?: PhysicalForm
 }
 
 interface RowOutcome {
@@ -43,7 +44,7 @@ function isRowTouched(row: RowDraft): boolean {
     row.item_no.trim() ||
       row.substance_name.trim() ||
       row.cas_rn.trim() ||
-      row.h_statements.length > 0,
+      row.h_statements.length > 0 || row.physical_form,
   )
 }
 
@@ -65,6 +66,7 @@ function toInput(row: RowDraft, item_no: string): AssessmentInput {
     substance_name: row.substance_name.trim(),
     cas_rn: row.cas_rn.trim(),
     h_statements: row.h_statements,
+    physical_form: row.physical_form,
   }
 }
 
@@ -231,6 +233,7 @@ export function AssessPage({ config }: Props) {
                   <th style={{ width: '7rem' }}>{t(lang, 'assess.itemNo')}</th>
                   <th>{t(lang, 'assess.name')}</th>
                   <th style={{ width: '9rem' }}>{t(lang, 'assess.cas')}</th>
+                  <th>{t(lang, 'assess.form')}</th>
                   <th style={{ minWidth: '14rem' }}>{t(lang, 'assess.hMulti')}</th>
                   <th style={{ width: '3.5rem' }} />
                 </tr>
@@ -266,6 +269,19 @@ export function AssessPage({ config }: Props) {
                         aria-label={`${t(lang, 'assess.cas')} ${idx + 1}`}
                         autoComplete="off"
                       />
+                    </td>
+                    <td>
+                      <select
+                        aria-label={t(lang, 'assess.form')}
+                        value={row.physical_form ?? ''}
+                        onChange={(e) => updateRow(row.id, {
+                          physical_form: e.target.value === '' ? undefined : e.target.value as PhysicalForm,
+                        })}
+                      >
+                        <option value="">{t(lang, 'assess.formUnknown')}</option>
+                        <option value="particulate">{t(lang, 'assess.particulate')}</option>
+                        <option value="vapor">{t(lang, 'assess.vapor')}</option>
+                      </select>
                     </td>
                     <td>
                       <HMultiSelect

@@ -168,6 +168,10 @@ export type MessageKey =
   | 'engine.excludeSeriesPhys'
   | 'engine.excludeSeriesEnv'
   | 'engine.excludeList'
+  | 'assess.form'
+  | 'assess.formUnknown'
+  | 'assess.particulate'
+  | 'assess.vapor'
   | 'band.A'
   | 'band.B'
   | 'band.C'
@@ -358,6 +362,10 @@ const zh: Record<MessageKey, string> = {
   'engine.excludeSeriesPhys': '物理危害（H200 系列）',
   'engine.excludeSeriesEnv': '環境危害（H400 系列）',
   'engine.excludeList': '與職業暴露關聯性低（排除清單）',
+  'assess.form': '物理型態',
+  'assess.formUnknown': '未指定',
+  'assess.particulate': '粉塵／微粒',
+  'assess.vapor': '氣體／蒸氣',
   'band.A': 'A級：Tier I 通常無法分配（方法論限制）',
   'band.B': 'B級：Tier I 通常無法分配（方法論限制）',
   'band.C': 'C級：粒狀物 > 0.1 至 ≤ 1 mg/m³；氣狀物 > 1 至 ≤ 10 ppm',
@@ -551,6 +559,10 @@ const en: Record<MessageKey, string> = {
   'engine.excludeSeriesPhys': 'Physical hazards (H200 series)',
   'engine.excludeSeriesEnv': 'Environmental hazards (H400 series)',
   'engine.excludeList': 'Low occupational relevance (exclusion list)',
+  'assess.form': 'Physical form',
+  'assess.formUnknown': 'Unspecified',
+  'assess.particulate': 'Dust / particulate',
+  'assess.vapor': 'Gas / vapor',
   'band.A': 'Band A: Tier I typically cannot assign (method limit)',
   'band.B': 'Band B: Tier I typically cannot assign (method limit)',
   'band.C': 'Band C: particulate > 0.1 to ≤ 1 mg/m³; vapor > 1 to ≤ 10 ppm',

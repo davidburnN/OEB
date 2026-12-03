@@ -33,11 +33,14 @@ export interface EndpointResult {
   assigned_band: Band
 }
 
+export type PhysicalForm = 'particulate' | 'vapor'
+
 export interface AssessmentInput {
   item_no: string
   substance_name: string
   cas_rn: string
   h_statements: string[]
+  physical_form?: PhysicalForm
 }
 
 export interface AssessmentResult {

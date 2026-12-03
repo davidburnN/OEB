@@ -152,13 +152,24 @@ export function evaluateTier1(
     result_type: 'band',
     message: t(lang, 'engine.finalBand', { band: final }),
     tier1_band: final,
-    band_display: t(lang, `band.${final}`),
+    band_display: formatBand(final, input.physical_form, lang),
     endpoint_breakdown,
     excluded_codes,
     show_pel_link: false,
     show_gestis_link: true,
     created_at,
   }
+}
+
+const EXPOSURE_RANGES = {
+  C: { particulate: '> 0.1 至 ≤ 1 mg/m³', vapor: '> 1 至 ≤ 10 ppm' },
+  D: { particulate: '> 0.01 至 ≤ 0.1 mg/m³', vapor: '> 0.1 至 ≤ 1 ppm' },
+  E: { particulate: '≤ 0.01 mg/m³', vapor: '≤ 0.1 ppm' },
+} as const
+
+function formatBand(band: Band, form: AssessmentInput['physical_form'], lang: AppLanguage): string {
+  if (!form || band === 'A' || band === 'B') return t(lang, `band.${band}`)
+  return `${t(lang, `assess.${form}`)} · ${EXPOSURE_RANGES[band][form].replaceAll(' 至 ', lang === 'en' ? ' to ' : ' 至 ')}`
 }
 
 export { PEL_TW_URL }
