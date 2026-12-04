@@ -9,6 +9,11 @@
 - Full org mapping: `data/private/*.oeb.json` (**gitignored**); public demo mapping only in app defaults
 - Import full rules via UI **設定 → 匯入設定檔**
 
+## Dropdowns
+- Use the shared dropdown in `app/src/components/HMultiSelect.tsx` for choice fields. Use its `single` mode for single-choice fields and multi-select mode for H statements.
+- Keep the same trigger and option styles on desktop and mobile. Preserve keyboard access, visible focus, and an accessible field label.
+- Do not use native HTML `<select>` controls in the app.
+
 ## Commands
 ```bash
 cd app

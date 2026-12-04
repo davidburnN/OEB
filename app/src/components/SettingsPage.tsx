@@ -14,6 +14,7 @@ import { isTier1MappingValid } from '../data/tier1Criteria'
 import { normalizeCas, normalizeHKey } from '../engine/tier1'
 import type { AppLanguage } from '../i18n/messages'
 import { t } from '../i18n/messages'
+import { HMultiSelect } from './HMultiSelect'
 
 interface Props {
   config: RuntimeConfig
@@ -449,27 +450,16 @@ export function SettingsPage({ config, onChange }: Props) {
                   autoComplete="off"
                 />
               </label>
-              <label className="field">
-                Band
-                <select
-                  value={mappingForm.assigned_band}
-                  onChange={(e) =>
-                    setMappingForm({
-                      ...mappingForm,
-                      assigned_band: e.target.value as Band,
-                    })
-                  }
-                >
-                    {!BANDS.includes(mappingForm.assigned_band) && (
-                      <option value={mappingForm.assigned_band} disabled>{mappingForm.assigned_band}</option>
-                    )}
-                    {BANDS.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="field">
+                <span>Band</span>
+                <HMultiSelect
+                  single
+                  ariaLabel="Band"
+                  options={BANDS}
+                  value={[mappingForm.assigned_band]}
+                  onChange={([band]) => setMappingForm({ ...mappingForm, assigned_band: band as Band })}
+                />
+              </div>
               <label className="field">
                 {t(lang, 'settings.ghs')}
                 <input
