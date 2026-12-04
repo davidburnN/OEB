@@ -64,7 +64,7 @@ export function HMultiSelect({
       const panel = panelRef.current
       const option = panel?.querySelector<HTMLButtonElement>('[aria-selected="true"]')
         ?? panel?.querySelector<HTMLButtonElement>('[role="option"]')
-      option?.focus()
+      option?.focus({ preventScroll: true })
     }
   }, [open, single])
 
@@ -79,7 +79,7 @@ export function HMultiSelect({
       if (e.key === 'Escape') {
         e.preventDefault()
         setOpen(false)
-        triggerRef.current?.focus()
+        triggerRef.current?.focus({ preventScroll: true })
       }
     }
     function onReposition() {
@@ -102,7 +102,7 @@ export function HMultiSelect({
     if (single) {
       onChange([code])
       setOpen(false)
-      triggerRef.current?.focus()
+      triggerRef.current?.focus({ preventScroll: true })
       return
     }
     if (code === '無') {
@@ -158,7 +158,7 @@ export function HMultiSelect({
                 if (!single) return
                 if (e.key === 'Tab') {
                   setOpen(false)
-                  triggerRef.current?.focus()
+                  triggerRef.current?.focus({ preventScroll: true })
                   return
                 }
                 if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
@@ -167,7 +167,16 @@ export function HMultiSelect({
                 const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
                   : (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
                 e.preventDefault()
-                items[next]?.focus()
+                const option = items[next]
+                if (!option) return
+                option.focus({ preventScroll: true })
+                const panelBounds = e.currentTarget.getBoundingClientRect()
+                const optionBounds = option.getBoundingClientRect()
+                if (optionBounds.bottom > panelBounds.bottom) {
+                  e.currentTarget.scrollTop += optionBounds.bottom - panelBounds.bottom
+                } else if (optionBounds.top < panelBounds.top) {
+                  e.currentTarget.scrollTop -= panelBounds.top - optionBounds.top
+                }
               }}
             >
               {!single && <div className="h-multi-toolbar">

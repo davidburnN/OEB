@@ -88,6 +88,7 @@ export function AssessPage({ config }: Props) {
   const lang: AppLanguage = config.settings.language === 'en' ? 'en' : 'zh-TW'
   const [rows, setRows] = useState<RowDraft[]>(() => [newRow(), newRow(), newRow()])
   const [outcomes, setOutcomes] = useState<RowOutcome[] | null>(null)
+  const [assessmentRun, setAssessmentRun] = useState(0)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [pasteOpen, setPasteOpen] = useState(false)
@@ -172,11 +173,12 @@ export function AssessPage({ config }: Props) {
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
+    setOutcomes(null)
+    setExpandedId(null)
 
     const filled = rows.filter(isRowTouched)
     if (filled.length === 0) {
       setError(t(lang, 'assess.needOne'))
-      setOutcomes(null)
       return
     }
 
@@ -211,7 +213,7 @@ export function AssessPage({ config }: Props) {
     }
 
     setOutcomes(next)
-    setExpandedId(null)
+    setAssessmentRun((run) => run + 1)
   }
 
   function reset() {
@@ -382,6 +384,15 @@ export function AssessPage({ config }: Props) {
           className="batch-source-dialog"
           aria-labelledby="batch-source-title"
           onClose={() => setSourceRowId(null)}
+          onClick={(e) => {
+            const dialog = e.currentTarget
+            if (e.target !== dialog) return
+            const bounds = dialog.getBoundingClientRect()
+            if (e.clientX < bounds.left || e.clientX > bounds.right ||
+                e.clientY < bounds.top || e.clientY > bounds.bottom) {
+              dialog.close()
+            }
+          }}
         >
           {sourceRow && (
             <>
@@ -450,7 +461,7 @@ export function AssessPage({ config }: Props) {
       </section>
 
       {outcomes ? (
-        <section className="panel" id="result-panel">
+        <section className="panel" id="result-panel" key={assessmentRun}>
           <h2>
             {t(lang, 'assess.results')}（{outcomes.length}）
           </h2>

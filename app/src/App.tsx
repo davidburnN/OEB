@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AppView, RuntimeConfig } from './types'
 import { loadRuntimeConfig, saveRuntimeConfig } from './data/config'
 import { AssessPage } from './components/AssessPage'
@@ -10,6 +10,8 @@ import { t } from './i18n/messages'
 
 export default function App() {
   const [view, setView] = useState<AppView>('assess')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
   const [config, setConfig] = useState<RuntimeConfig>(() => loadRuntimeConfig())
 
   const lang: AppLanguage = config.settings.language === 'en' ? 'en' : 'zh-TW'
@@ -28,11 +30,11 @@ export default function App() {
     setConfig(next)
   }
 
-  const nav: Array<{ id: AppView; label: string; short: string }> = [
-    { id: 'assess', label: t(lang, 'nav.assess'), short: t(lang, 'nav.assessShort') },
-    { id: 'method', label: t(lang, 'nav.method'), short: t(lang, 'nav.methodShort') },
-    { id: 'tier2', label: t(lang, 'nav.tier2'), short: t(lang, 'nav.tier2Short') },
-    { id: 'settings', label: t(lang, 'nav.settings'), short: t(lang, 'nav.settingsShort') },
+  const nav: Array<{ id: AppView; label: string }> = [
+    { id: 'assess', label: t(lang, 'nav.assess') },
+    { id: 'method', label: t(lang, 'nav.method') },
+    { id: 'tier2', label: t(lang, 'nav.tier2') },
+    { id: 'settings', label: t(lang, 'nav.settings') },
   ]
 
   return (
@@ -42,7 +44,14 @@ export default function App() {
           <div className="brand-mark">OEB</div>
           <div className="brand-sub">{t(lang, 'brandSub')}</div>
         </div>
-        <div className="topbar-right">
+        <div
+          className="topbar-right"
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape' || !menuOpen) return
+            setMenuOpen(false)
+            menuButton.current?.focus({ preventScroll: true })
+          }}
+        >
           <div className="lang-switch" role="group" aria-label={t(lang, 'lang.label')}>
             <button
               type="button"
@@ -59,18 +68,32 @@ export default function App() {
               {t(lang, 'lang.en')}
             </button>
           </div>
-          <nav className="nav" aria-label={lang === 'en' ? 'Main' : '主導覽'}>
+          <button
+            type="button"
+            className="nav-toggle"
+            ref={menuButton}
+            aria-expanded={menuOpen}
+            aria-controls="main-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+            {t(lang, 'nav.menu')}
+          </button>
+          <nav id="main-nav" className={menuOpen ? 'nav is-open' : 'nav'} aria-label={lang === 'en' ? 'Main' : '主導覽'}>
             {nav.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 className={view === item.id ? 'active' : ''}
-                onClick={() => setView(item.id)}
+                onClick={() => {
+                  setView(item.id)
+                  if (menuOpen) menuButton.current?.focus({ preventScroll: true })
+                  setMenuOpen(false)
+                }}
                 aria-current={view === item.id ? 'page' : undefined}
                 title={item.label}
               >
-                <span className="nav-label-full">{item.label}</span>
-                <span className="nav-label-short">{item.short}</span>
+                {item.label}
               </button>
             ))}
           </nav>

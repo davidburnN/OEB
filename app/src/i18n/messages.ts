@@ -3,13 +3,10 @@ export type AppLanguage = 'zh-TW' | 'en'
 export type MessageKey =
   | 'brandSub'
   | 'nav.assess'
+  | 'nav.menu'
   | 'nav.method'
   | 'nav.tier2'
   | 'nav.settings'
-  | 'nav.assessShort'
-  | 'nav.methodShort'
-  | 'nav.tier2Short'
-  | 'nav.settingsShort'
   | 'lang.zh'
   | 'lang.en'
   | 'lang.label'
@@ -80,6 +77,12 @@ export type MessageKey =
   | 'tier2.step3'
   | 'tier2.examples'
   | 'tier2.examplesBody'
+  | 'tier2.carcinogenicity'
+  | 'tier2.genotoxicity'
+  | 'tier2.skin'
+  | 'tier2.eye'
+  | 'tier2.exampleResult'
+  | 'tier2.technicalReport'
   | 'tier2.notes'
   | 'tier2.note1'
   | 'tier2.note2'
@@ -202,13 +205,10 @@ export type MessageKey =
 const zh: Record<MessageKey, string> = {
   brandSub: '職業暴露分級工具',
   'nav.assess': '評估',
+  'nav.menu': '選單',
   'nav.method': 'Tier I 使用說明',
   'nav.tier2': 'Tier II 使用說明及範例',
   'nav.settings': '設定',
-  'nav.assessShort': '評估',
-  'nav.methodShort': 'Tier I',
-  'nav.tier2Short': 'Tier II',
-  'nav.settingsShort': '設定',
   'lang.zh': '中文',
   'lang.en': 'English',
   'lang.label': '語言',
@@ -275,18 +275,24 @@ const zh: Record<MessageKey, string> = {
   'method.disclaimerBody':
     '工具輸出為風險管理決策輔助，不構成法律或專業意見。PEL 與 GHS 資料應由合格人員核對 SDS 與官方來源。',
   'tier2.title': 'Tier II 使用說明及範例',
-  'tier2.lede': '本頁目前僅預留說明版面；正式內容稍後補上。以下區塊可依實際文件替換。',
+  'tier2.lede': 'Tier II 適用於缺乏權威職業暴露限值（OEL）的物質。Tier I 結果為 C、D 級或資料不足時，可接續 Tier II。',
   'tier2.what': '什麼是 Tier II',
-  'tier2.whatBody': '（待補）說明 Tier II 與 Tier I 的差異、適用時機與所需資料類型。',
+  'tier2.whatBody': 'Tier II 使用權威資料庫的定性與定量毒理證據，逐一評估九項健康終點：致癌性、生殖與發育毒性、重複暴露特定標的器官毒性、基因毒性、呼吸道致敏、皮膚致敏、急性毒性、皮膚腐蝕／刺激及眼睛損傷／刺激。整體分級可為 A 至 E。',
   'tier2.steps': '使用步驟',
-  'tier2.step1': '（待補）步驟一',
-  'tier2.step2': '（待補）步驟二',
-  'tier2.step3': '（待補）步驟三',
+  'tier2.step1': '確認物質名稱、CAS 和暴露型態，並查核既有 OEL。依 NIOSH Table B-2 所列來源蒐集各終點的資料，保留來源、暴露途徑、效應和單位。',
+  'tier2.step2': '依 Table B-4 判定各有足夠證據的終點級距，依 Table B-1 為各終點記錄終點判定分數（EDS）。沒有適用資料的終點記為 0 分，保留為未分級。',
+  'tier2.step3': '加總 EDS 得到總判定分數（TDS）。TDS 達 30 分時，採最嚴格的終點分級。任一終點為 E 時，可直接判整體 E 級，不受 30 分門檻限制。其餘未達門檻者須補資料或進一步評估。',
   'tier2.examples': '範例',
-  'tier2.examplesBody': '（待補）可放置一至數則範例：物質、輸入資料、預期結果與解讀重點。',
+  'tier2.examplesBody': 'NIOSH 附錄 D 的範例為 Benzo(k)fluoranthene（CAS 207-08-9）。致癌性採定量證據，基因毒性依陽性結果判為 E 級。四項有資料的終點如下。',
+  'tier2.carcinogenicity': '致癌性',
+  'tier2.genotoxicity': '基因毒性',
+  'tier2.skin': '皮膚腐蝕／刺激',
+  'tier2.eye': '眼睛損傷／刺激',
+  'tier2.exampleResult': '其餘五項終點無可用資料，EDS 為 0。TDS 為 30 + 5 + 5 + 5 = 45 分，整體由基因毒性決定為 Band E。以粉塵／微粒型態評估時，對應濃度區間為 ≤ 0.01 mg/m³。',
+  'tier2.technicalReport': 'NIOSH 技術報告 2019-132（附錄 B）',
   'tier2.notes': '注意事項',
-  'tier2.note1': '（待補）限制或常見誤用',
-  'tier2.note2': '（待補）與專業評估的關係',
+  'tier2.note1': 'TDS 衡量資料充分性。資料不足時，應保留未分級狀態，避免將缺漏視為低危害。',
+  'tier2.note2': 'OEB 是空氣中暴露濃度的分級區間。已有適用 OEL 時應以該限值為準，並搭配現場暴露評估。',
   'settings.title': '設定',
   'settings.lede':
     '可在此切換語言、維護對照資料，或匯入／匯出 .oeb.json。完整 know-how 建議只放本機，勿推上公開 repo。',
@@ -411,13 +417,10 @@ const zh: Record<MessageKey, string> = {
 const en: Record<MessageKey, string> = {
   brandSub: 'Occupational Exposure Banding',
   'nav.assess': 'Assess',
+  'nav.menu': 'Menu',
   'nav.method': 'Tier I Guide',
   'nav.tier2': 'Tier II Guide & Examples',
   'nav.settings': 'Settings',
-  'nav.assessShort': 'Assess',
-  'nav.methodShort': 'Tier I',
-  'nav.tier2Short': 'Tier II',
-  'nav.settingsShort': 'Settings',
   'lang.zh': '中文',
   'lang.en': 'English',
   'lang.label': 'Language',
@@ -484,18 +487,24 @@ const en: Record<MessageKey, string> = {
   'method.disclaimerBody':
     'Output is decision support only, not legal or professional advice. Qualified personnel should verify PEL and GHS data against SDS and official sources.',
   'tier2.title': 'Tier II guide & examples',
-  'tier2.lede': 'Layout placeholder only; formal content to be filled later.',
+  'tier2.lede': 'Tier II applies to substances without an authoritative occupational exposure limit (OEL). Continue to Tier II when Tier I gives band C or D or lacks sufficient information.',
   'tier2.what': 'What is Tier II',
-  'tier2.whatBody': '(TBD) Differences from Tier I, when to use it, and data needed.',
+  'tier2.whatBody': 'Tier II uses qualitative and quantitative toxicology evidence from authoritative sources. It evaluates nine endpoints: carcinogenicity, reproductive and developmental toxicity, specific target organ toxicity from repeated exposure, genotoxicity, respiratory sensitization, skin sensitization, acute toxicity, skin corrosion or irritation, and eye damage or irritation. The overall band can range from A to E.',
   'tier2.steps': 'How to use',
-  'tier2.step1': '(TBD) Step 1',
-  'tier2.step2': '(TBD) Step 2',
-  'tier2.step3': '(TBD) Step 3',
+  'tier2.step1': 'Confirm the substance name, CAS number, and physical form, and check for an existing OEL. Gather evidence for each endpoint from the sources in NIOSH Table B-2, recording the source, exposure route, effect, and units.',
+  'tier2.step2': 'Use Table B-4 to assign bands where evidence supports a decision. Record each endpoint determinant score (EDS) using Table B-1. Endpoints without applicable data receive zero points and remain unbanded.',
+  'tier2.step3': 'Sum the EDS values to obtain the total determinant score (TDS). At 30 points or more, use the most stringent endpoint band. Any endpoint band E establishes an overall band E regardless of TDS. Otherwise, a score below 30 calls for more evidence or further assessment.',
   'tier2.examples': 'Examples',
-  'tier2.examplesBody': '(TBD) Substance, inputs, expected outcome, interpretation.',
+  'tier2.examplesBody': 'NIOSH Appendix D evaluates benzo(k)fluoranthene (CAS 207-08-9). The carcinogenicity decision uses quantitative evidence. A positive genotoxicity result drives band E. Four endpoints had usable data.',
+  'tier2.carcinogenicity': 'Carcinogenicity',
+  'tier2.genotoxicity': 'Genotoxicity',
+  'tier2.skin': 'Skin corrosion or irritation',
+  'tier2.eye': 'Eye damage or irritation',
+  'tier2.exampleResult': 'The other five endpoints had no usable data and each scored zero. The TDS is 30 + 5 + 5 + 5 = 45. Genotoxicity determines the overall band E, corresponding to ≤ 0.01 mg/m³ for dust or particulates.',
+  'tier2.technicalReport': 'NIOSH Technical Report 2019-132 (Appendix B)',
   'tier2.notes': 'Notes',
-  'tier2.note1': '(TBD) Limits or common misuse',
-  'tier2.note2': '(TBD) Relation to professional assessment',
+  'tier2.note1': 'TDS measures data sufficiency. Leave insufficiently documented endpoints unbanded and treat their hazards as unresolved.',
+  'tier2.note2': 'An OEB describes an airborne exposure range. Follow any applicable OEL and use the result alongside a workplace exposure assessment.',
   'settings.title': 'Settings',
   'settings.lede':
     'Switch language, maintain mapping data, or import/export .oeb.json. Keep full know-how local — do not push proprietary bundles to a public repo.',

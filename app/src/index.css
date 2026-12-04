@@ -14,7 +14,7 @@
   --danger: #8a3b2a;
   --radius: 14px;
   --shadow: 0 18px 50px rgba(31, 24, 18, 0.18);
-  --font-display: "Fraunces", "Noto Serif TC", Georgia, serif;
+  --font-display: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
   --font-body: "Source Sans 3", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   color: var(--ink);
   font-family: var(--font-body);
@@ -168,13 +168,7 @@ a { color: var(--clay); }
   color: var(--paper);
 }
 
-.nav-label-short {
-  display: none;
-}
-
-.nav-label-full {
-  display: inline;
-}
+.nav-toggle { display: none; }
 
 @media (max-width: 900px) {
   .topbar {
@@ -191,44 +185,50 @@ a { color: var(--clay); }
   }
 
   .topbar-right {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     flex: 0 0 auto;
     width: 100%;
-    align-items: stretch;
+    align-items: center;
   }
 
   .lang-switch {
-    align-self: flex-end;
+    justify-self: start;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fffdf8;
+    color: var(--soil);
+    font: inherit;
+    cursor: pointer;
   }
 
   .nav {
-    flex: 0 0 auto;
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    justify-content: stretch;
-    align-content: start;
-    gap: 10px;
+    display: none;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fffdf8;
   }
+
+  .nav.is-open { display: grid; }
 
   .nav button {
     width: 100%;
     min-height: 44px;
     padding: 12px 10px;
     white-space: normal;
-  }
-}
-
-@media (max-width: 420px) {
-  .nav-label-full {
-    display: none;
-  }
-
-  .nav-label-short {
-    display: inline;
-  }
-
-  .nav button {
-    font-size: 0.9rem;
-    font-weight: 650;
+    text-align: left;
   }
 }
 
@@ -792,6 +792,7 @@ table.data th {
 }
 
 .h-multi-panel {
+  position: fixed;
   z-index: 5000;
   overflow: auto;
   background: #fffdf8;
