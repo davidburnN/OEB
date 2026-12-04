@@ -581,8 +581,15 @@ table.data th {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  min-width: 720px;
+  table-layout: fixed;
 }
+
+.batch-col-item { width: 8%; }
+.batch-col-cas { width: 13%; }
+.batch-col-oel { width: 16%; }
+.batch-col-form { width: 17%; }
+.batch-col-h { width: 22%; }
+.batch-col-delete { width: 50px; }
 
 .batch-table th {
   text-align: left;
@@ -595,14 +602,136 @@ table.data th {
 
 .batch-table td {
   padding: 6px;
-  vertical-align: middle;
+  vertical-align: top;
   border-bottom: 1px solid rgba(217, 203, 180, 0.55);
 }
 
-.batch-table input[type="text"] {
+.batch-table input,
+.batch-table select {
   width: 100%;
   min-width: 0;
-  padding: 10px 12px;
+  padding-inline: 8px;
+}
+
+.batch-source-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffdf8;
+  color: var(--ink);
+}
+
+.batch-source-dialog::backdrop { background: rgba(31, 24, 18, 0.45); }
+.batch-source-dialog h3 { margin: 0; }
+.batch-source-dialog > p { overflow-wrap: anywhere; }
+.batch-source-label { display: block; margin-bottom: 6px; }
+.batch-source-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.batch-mobile-label { display: none; }
+.batch-table .h-multi-trigger span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.batch-results .result-row { cursor: pointer; }
+.batch-result-summary p { margin: 4px 0 0; }
+
+.batch-result-toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--soil);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+@media (max-width: 1020px) {
+  .batch-table,
+  table.batch-results,
+  .batch-table > tbody,
+  .batch-results > tbody {
+    display: block;
+  }
+
+  .batch-table > thead,
+  .batch-results > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .batch-table > tbody,
+  .batch-results .result-row {
+    margin-bottom: 12px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fffdf8;
+  }
+
+  .batch-primary-row,
+  .batch-results .result-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .batch-table > tbody > tr > td,
+  table.batch-results > tbody > tr > td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .batch-mobile-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+
+  .batch-field-h { grid-column: 1 / -1; }
+  .batch-field-delete { grid-column: 1 / -1; justify-self: end; }
+  .batch-field-delete .btn-icon { width: 44px; height: 44px; }
+  .batch-table :is(input, select, .h-multi-trigger) { min-height: 44px; font-size: max(16px, 1rem); }
+  .batch-result-item { grid-area: 2 / 1; }
+  .batch-result-name { grid-area: 1 / 1; }
+  .batch-result-band { grid-area: 1 / 2; justify-self: end; }
+  .batch-result-summary { grid-column: 1 / -1; }
+  .batch-result-toggle { min-height: 44px; }
+  .batch-results .detail-row { display: block; margin: -12px 0 12px; }
+  table.batch-results > tbody > .detail-row > td {
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+  }
+  .batch-results .result-row:has(+ .detail-row) { border-radius: 12px 12px 0 0; }
+}
+
+@media (max-width: 600px) {
+  .batch-primary-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .batch-field-form { grid-column: 1 / -1; }
+  .batch-form > .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .batch-form > .actions > [type="submit"] { grid-column: 1 / -1; }
+  .batch-form > .actions > button { min-height: 44px; }
 }
 
 .btn-icon {
@@ -618,7 +747,9 @@ table.data th {
   cursor: pointer;
 }
 
-.btn-icon:hover {
+.btn-icon:disabled { opacity: 0.45; cursor: default; }
+
+.btn-icon:hover:not(:disabled) {
   background: #f3e1db;
   color: var(--danger);
 }
@@ -693,6 +824,9 @@ table.data th {
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
   gap: 6px;
 }
+
+.h-single-grid { grid-template-columns: minmax(0, 1fr); }
+.h-single-grid .h-chip { min-height: 44px; text-align: left; }
 
 .h-chip {
   appearance: none;

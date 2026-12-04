@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, Fragment } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, Fragment } from 'react'
 import type { AssessmentInput, AssessmentResult, OelCheck, PhysicalForm, RuntimeConfig } from '../types'
 import { GESTIS_URL, NIOSH_TIER2_URL, PEL_TW_URL, listSelectableHCodes } from '../data/defaults'
 import { evaluateTier1 } from '../engine/tier1'
@@ -93,6 +93,14 @@ export function AssessPage({ config }: Props) {
   const [pasteOpen, setPasteOpen] = useState(false)
   const [pasteText, setPasteText] = useState('')
   const [pdfBusy, setPdfBusy] = useState(false)
+  const sourceDialog = useRef<HTMLDialogElement>(null)
+  const [sourceRowId, setSourceRowId] = useState<string | null>(null)
+  const sourceRow = rows.find((row) => row.id === sourceRowId)
+
+  useEffect(() => {
+    const dialog = sourceDialog.current
+    if (sourceRowId && dialog && !dialog.open) dialog.showModal()
+  }, [sourceRowId])
 
   const hOptions = useMemo(
     () => listSelectableHCodes(config.data.tier1Mapping, config.data.excludedHCodes),
@@ -227,6 +235,16 @@ export function AssessPage({ config }: Props) {
   }
 
   const filledCount = rows.filter(isRowTouched).length
+  const formLabels = {
+    unspecified: t(lang, 'assess.formUnknown'),
+    particulate: t(lang, 'assess.particulate'),
+    vapor: t(lang, 'assess.vapor'),
+  }
+  const oelLabels = {
+    unchecked: t(lang, 'assess.oel.unchecked'),
+    none_found: t(lang, 'assess.oel.none_found'),
+    found: t(lang, 'assess.oel.found'),
+  }
 
   return (
     <>
@@ -234,24 +252,25 @@ export function AssessPage({ config }: Props) {
         <h2>{t(lang, 'assess.title')}</h2>
         <p className="lede">{t(lang, 'assess.lede')}</p>
 
-        <form onSubmit={onSubmit}>
+        <form className="batch-form" onSubmit={onSubmit}>
           <div className="table-scroll">
-            <table className="batch-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '7rem' }}>{t(lang, 'assess.itemNo')}</th>
-                  <th>{t(lang, 'assess.name')}</th>
-                  <th style={{ width: '9rem' }}>{t(lang, 'assess.cas')}</th>
-                  <th>{t(lang, 'assess.form')}</th>
-                  <th style={{ minWidth: '14rem' }}>{t(lang, 'assess.hMulti')}</th>
-                  <th style={{ minWidth: '13rem' }}>{t(lang, 'assess.sources')}</th>
-                  <th style={{ width: '3.5rem' }} />
+            <table className="batch-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" className="batch-col-item">{t(lang, 'assess.itemNo')}</th>
+                  <th role="columnheader">{t(lang, 'assess.name')}</th>
+                  <th role="columnheader" className="batch-col-cas">{t(lang, 'assess.cas')}</th>
+                  <th role="columnheader" className="batch-col-oel">OEL</th>
+                  <th role="columnheader" className="batch-col-form">{t(lang, 'assess.form')}</th>
+                  <th role="columnheader" className="batch-col-h">{t(lang, 'assess.hMulti')}</th>
+                  <th role="columnheader" className="batch-col-delete" />
                 </tr>
               </thead>
-              <tbody>
-                {rows.map((row, idx) => (
-                  <tr key={row.id}>
-                    <td>
+              {rows.map((row, idx) => (
+                <tbody role="rowgroup" key={row.id}>
+                  <tr role="row" className="batch-primary-row">
+                    <td role="cell" className="batch-field-item">
+                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.itemNo')}</span>
                       <input
                         type="text"
                         value={row.item_no}
@@ -261,7 +280,8 @@ export function AssessPage({ config }: Props) {
                         autoComplete="off"
                       />
                     </td>
-                    <td>
+                    <td role="cell" className="batch-field-name">
+                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.name')}</span>
                       <input
                         type="text"
                         value={row.substance_name}
@@ -271,7 +291,8 @@ export function AssessPage({ config }: Props) {
                         autoComplete="off"
                       />
                     </td>
-                    <td>
+                    <td role="cell" className="batch-field-cas">
+                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.cas')}</span>
                       <input
                         type="text"
                         value={row.cas_rn}
@@ -280,20 +301,32 @@ export function AssessPage({ config }: Props) {
                         autoComplete="off"
                       />
                     </td>
-                    <td>
-                      <select
-                        aria-label={t(lang, 'assess.form')}
-                        value={row.physical_form ?? ''}
-                        onChange={(e) => updateRow(row.id, {
-                          physical_form: e.target.value === '' ? undefined : e.target.value as PhysicalForm,
-                        })}
+                    <td role="cell" className="batch-field-oel">
+                      <span className="batch-mobile-label" aria-hidden="true">OEL</span>
+                      <button
+                        type="button"
+                        className="batch-oel-trigger h-multi-trigger"
+                        aria-haspopup="dialog"
+                        onClick={() => setSourceRowId(row.id)}
                       >
-                        <option value="">{t(lang, 'assess.formUnknown')}</option>
-                        <option value="particulate">{t(lang, 'assess.particulate')}</option>
-                        <option value="vapor">{t(lang, 'assess.vapor')}</option>
-                      </select>
+                        <span>{oelLabels[row.oel_check ?? 'unchecked']}</span>
+                      </button>
                     </td>
-                    <td>
+                    <td role="cell" className="batch-field-form">
+                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.form')}</span>
+                      <HMultiSelect
+                        single
+                        ariaLabel={`${t(lang, 'assess.form')} ${idx + 1}`}
+                        options={Object.keys(formLabels)}
+                        optionLabels={formLabels}
+                        value={[row.physical_form ?? 'unspecified']}
+                        onChange={([form]) => updateRow(row.id, {
+                          physical_form: form === 'particulate' || form === 'vapor' ? form : undefined,
+                        })}
+                      />
+                    </td>
+                    <td role="cell" className="batch-field-h">
+                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.hMulti')}</span>
                       <HMultiSelect
                         value={row.h_statements}
                         options={hOptions}
@@ -305,33 +338,11 @@ export function AssessPage({ config }: Props) {
                         clearLabel={t(lang, 'clear')}
                       />
                     </td>
-                    <td>
-                      <select
-                        aria-label={t(lang, 'assess.oelCheck')}
-                        value={row.oel_check ?? 'unchecked'}
-                        onChange={(e) => updateRow(row.id, { oel_check: e.target.value as OelCheck })}
-                      >
-                        <option value="unchecked">{t(lang, 'assess.oel.unchecked')}</option>
-                        <option value="none_found">{t(lang, 'assess.oel.none_found')}</option>
-                        <option value="found">{t(lang, 'assess.oel.found')}</option>
-                      </select>
-                      <input
-                        aria-label={t(lang, 'assess.oelSource')}
-                        placeholder={t(lang, 'assess.oelSource')}
-                        value={row.oel_source ?? ''}
-                        onChange={(e) => updateRow(row.id, { oel_source: e.target.value })}
-                      />
-                      <input
-                        aria-label={t(lang, 'assess.ghsSource')}
-                        placeholder={t(lang, 'assess.ghsSource')}
-                        value={row.ghs_source ?? ''}
-                        onChange={(e) => updateRow(row.id, { ghs_source: e.target.value })}
-                      />
-                    </td>
-                    <td>
+                    <td role="cell" className="batch-field-delete">
                       <button
                         type="button"
                         className="btn-icon"
+                        disabled={rows.length === 1}
                         onClick={() => removeRow(row.id)}
                         aria-label={t(lang, 'delete')}
                         title={t(lang, 'delete')}
@@ -340,8 +351,8 @@ export function AssessPage({ config }: Props) {
                       </button>
                     </td>
                   </tr>
-                ))}
-              </tbody>
+                </tbody>
+              ))}
             </table>
           </div>
 
@@ -365,6 +376,50 @@ export function AssessPage({ config }: Props) {
             </button>
           </div>
         </form>
+
+        <dialog
+          ref={sourceDialog}
+          className="batch-source-dialog"
+          aria-labelledby="batch-source-title"
+          onClose={() => setSourceRowId(null)}
+        >
+          {sourceRow && (
+            <>
+              <h3 id="batch-source-title">{t(lang, 'assess.sources')}</h3>
+              {sourceRow.substance_name && <p>{sourceRow.substance_name}</p>}
+              <div className="batch-source-fields">
+                <div>
+                  <span className="batch-source-label">{t(lang, 'assess.oelCheck')}</span>
+                  <HMultiSelect
+                    single
+                    ariaLabel={t(lang, 'assess.oelCheck')}
+                    options={Object.keys(oelLabels)}
+                    optionLabels={oelLabels}
+                    value={[sourceRow.oel_check ?? 'unchecked']}
+                    onChange={([check]) => updateRow(sourceRow.id, { oel_check: check as OelCheck })}
+                  />
+                </div>
+                <label className="field">
+                  {t(lang, 'assess.oelSource')}
+                  <input
+                    value={sourceRow.oel_source ?? ''}
+                    onChange={(e) => updateRow(sourceRow.id, { oel_source: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  {t(lang, 'assess.ghsSource')}
+                  <input
+                    value={sourceRow.ghs_source ?? ''}
+                    onChange={(e) => updateRow(sourceRow.id, { ghs_source: e.target.value })}
+                  />
+                </label>
+              </div>
+              <form method="dialog" className="actions">
+                <button className="btn btn-primary">{t(lang, 'done')}</button>
+              </form>
+            </>
+          )}
+        </dialog>
 
         {pasteOpen ? (
           <div style={{ marginTop: 14 }}>
@@ -402,31 +457,44 @@ export function AssessPage({ config }: Props) {
           <p className="lede">{t(lang, 'assess.resultsLede')}</p>
 
           <div className="table-scroll">
-            <table className="data batch-results">
-              <thead>
-                <tr>
-                  <th>{t(lang, 'assess.colItem')}</th>
-                  <th>{t(lang, 'assess.colName')}</th>
-                  <th>{t(lang, 'assess.colCas')}</th>
-                  <th>{t(lang, 'assess.colResult')}</th>
-                  <th>{t(lang, 'assess.colBand')}</th>
+            <table className="data batch-results" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">{t(lang, 'assess.colItem')}</th>
+                  <th role="columnheader">{t(lang, 'assess.colName')}</th>
+                  <th role="columnheader">{t(lang, 'assess.colCas')}</th>
+                  <th role="columnheader">{t(lang, 'assess.colResult')}</th>
+                  <th role="columnheader">{t(lang, 'assess.colBand')}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {outcomes.map((o, i) => {
                   const key = `${o.input.item_no}-${i}`
                   const open = expandedId === key
                   return (
                     <Fragment key={key}>
-                      <tr
+                      <tr role="row"
                         className={`result-row ${o.error ? 'is-error' : ''}`}
                         onClick={() => setExpandedId(open ? null : key)}
-                        style={{ cursor: 'pointer' }}
                       >
-                        <td>{o.input.item_no || '—'}</td>
-                        <td>{o.input.substance_name || '—'}</td>
-                        <td>{o.input.cas_rn || '—'}</td>
-                        <td>
+                        <td role="cell" className="batch-result-item"><span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.colItem')}</span>{o.input.item_no || '—'}</td>
+                        <td role="cell" className="batch-result-name">
+                          <button
+                            type="button"
+                            className="batch-result-toggle"
+                            aria-expanded={open}
+                            aria-controls={open ? `assessment-detail-${i}` : undefined}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setExpandedId(open ? null : key)
+                            }}
+                          >
+                            {o.input.substance_name || '—'}
+                            <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+                          </button>
+                        </td>
+                        <td role="cell" className="batch-result-cas"><span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.colCas')}</span>{o.input.cas_rn || '—'}</td>
+                        <td role="cell" className="batch-result-summary">
                           {o.result.message}
                           {o.result.result_type === 'band' && o.input.oel_check === 'unchecked' && (
                             <p>{t(lang, 'assess.oelPending')}</p>
@@ -435,7 +503,7 @@ export function AssessPage({ config }: Props) {
                             <p>{t(lang, 'assess.unmapped', { codes: o.result.unmapped_codes.join(', ') })}</p>
                           )}
                         </td>
-                        <td>
+                        <td role="cell" className="batch-result-band">
                           {o.result.tier1_band ? (
                             <span className="pill">{o.result.tier1_band}</span>
                           ) : (
@@ -444,8 +512,8 @@ export function AssessPage({ config }: Props) {
                         </td>
                       </tr>
                       {open ? (
-                        <tr className="detail-row">
-                          <td colSpan={5}>
+                        <tr role="row" className="detail-row" id={`assessment-detail-${i}`}>
+                          <td role="cell" colSpan={5}>
                             {o.result.band_display ? <p>{o.result.band_display}</p> : null}
                             <p>{t(lang, 'assess.oelCheck')} · {
                               t(lang, `assess.oel.${o.result.result_type === 'pel_reference' ? 'found' : o.input.oel_check ?? 'unchecked'}`)
@@ -459,26 +527,28 @@ export function AssessPage({ config }: Props) {
                               {displayHCodes(o.input.h_statements, lang)}
                             </p>
                             {o.result.endpoint_breakdown.length > 0 ? (
-                              <table className="data">
-                                <thead>
-                                  <tr>
-                                    <th>H-code</th>
-                                    <th>{t(lang, 'assess.endpoint')}</th>
-                                    <th>GHS</th>
-                                    <th>Band</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {o.result.endpoint_breakdown.map((row) => (
-                                    <tr key={`${row.h_code}-${row.health_endpoint}`}>
-                                      <td>{row.h_code}</td>
-                                      <td>{row.health_endpoint}</td>
-                                      <td>{row.ghs_category}</td>
-                                      <td>{row.assigned_band}</td>
+                              <div className="table-scroll">
+                                <table className="data">
+                                  <thead>
+                                    <tr>
+                                      <th>H-code</th>
+                                      <th>{t(lang, 'assess.endpoint')}</th>
+                                      <th>GHS</th>
+                                      <th>Band</th>
                                     </tr>
-                                  ))}
-                                </tbody>
-                              </table>
+                                  </thead>
+                                  <tbody>
+                                    {o.result.endpoint_breakdown.map((row) => (
+                                      <tr key={`${row.h_code}-${row.health_endpoint}`}>
+                                        <td>{row.h_code}</td>
+                                        <td>{row.health_endpoint}</td>
+                                        <td>{row.ghs_category}</td>
+                                        <td>{row.assigned_band}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
                             ) : null}
                             {o.result.excluded_codes.length > 0 ? (
                               <ul className="method-list">

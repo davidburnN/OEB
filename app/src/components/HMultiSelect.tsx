@@ -17,11 +17,13 @@ interface Props {
   noneLabel?: string
   doneLabel?: string
   clearLabel?: string
+  single?: boolean
+  optionLabels?: Readonly<Record<string, string>>
 }
 
 function panelPosition(trigger: HTMLElement): CSSProperties {
   const rect = trigger.getBoundingClientRect()
-  const width = Math.max(rect.width, 280)
+  const width = Math.min(Math.max(rect.width, 280), window.innerWidth - 16)
   const left = Math.min(rect.left, window.innerWidth - width - 8)
   const spaceBelow = window.innerHeight - rect.bottom
   const openUp = spaceBelow < 220 && rect.top > spaceBelow
@@ -45,6 +47,8 @@ export function HMultiSelect({
   noneLabel = '無',
   doneLabel = '完成',
   clearLabel = '清除',
+  single = false,
+  optionLabels,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [panelStyle, setPanelStyle] = useState<CSSProperties>({})
@@ -56,7 +60,13 @@ export function HMultiSelect({
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return
     setPanelStyle(panelPosition(triggerRef.current))
-  }, [open])
+    if (single) {
+      const panel = panelRef.current
+      const option = panel?.querySelector<HTMLButtonElement>('[aria-selected="true"]')
+        ?? panel?.querySelector<HTMLButtonElement>('[role="option"]')
+      option?.focus()
+    }
+  }, [open, single])
 
   useEffect(() => {
     if (!open) return
@@ -66,7 +76,11 @@ export function HMultiSelect({
       setOpen(false)
     }
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
     }
     function onReposition() {
       if (!triggerRef.current) return
@@ -85,6 +99,12 @@ export function HMultiSelect({
   }, [open])
 
   function toggle(code: string) {
+    if (single) {
+      onChange([code])
+      setOpen(false)
+      triggerRef.current?.focus()
+      return
+    }
     if (code === '無') {
       onChange(value.includes('無') ? [] : ['無'])
       return
@@ -98,7 +118,7 @@ export function HMultiSelect({
   }
 
   function optionLabel(code: string): string {
-    return code === '無' ? noneLabel : code
+    return optionLabels?.[code] ?? (code === '無' ? noneLabel : code)
   }
 
   const label =
@@ -106,7 +126,7 @@ export function HMultiSelect({
       ? pickPlaceholder
       : value.includes('無')
         ? noneLabel
-        : value.join('; ')
+        : value.map(optionLabel).join('; ')
 
   return (
     <div className={`h-multi ${open ? 'is-open' : ''}`} ref={rootRef}>
@@ -116,7 +136,8 @@ export function HMultiSelect({
         className="h-multi-trigger"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-label={single && ariaLabel ? `${ariaLabel} · ${label}` : ariaLabel}
         onClick={() => setOpen((v) => !v)}
       >
         <span className={value.length === 0 ? 'is-placeholder' : ''}>{label}</span>
@@ -131,18 +152,33 @@ export function HMultiSelect({
               className="h-multi-panel"
               id={listId}
               role="listbox"
-              aria-multiselectable
+              aria-multiselectable={!single || undefined}
               style={panelStyle}
+              onKeyDown={(e) => {
+                if (!single) return
+                if (e.key === 'Tab') {
+                  setOpen(false)
+                  triggerRef.current?.focus()
+                  return
+                }
+                if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+                const items = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'))
+                const index = items.indexOf(document.activeElement as HTMLButtonElement)
+                const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+                  : (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+                e.preventDefault()
+                items[next]?.focus()
+              }}
             >
-              <div className="h-multi-toolbar">
+              {!single && <div className="h-multi-toolbar">
                 <button type="button" className="btn-link" onClick={() => onChange([])}>
                   {clearLabel}
                 </button>
                 <button type="button" className="btn-link" onClick={() => setOpen(false)}>
                   {doneLabel}
                 </button>
-              </div>
-              <div className="h-multi-grid">
+              </div>}
+              <div className={single ? 'h-multi-grid h-single-grid' : 'h-multi-grid'}>
                 {options.map((code) => {
                   const checked = value.includes(code)
                   return (
@@ -160,7 +196,7 @@ export function HMultiSelect({
                 })}
               </div>
             </div>,
-            document.body,
+            rootRef.current?.closest('dialog') ?? document.body,
           )
         : null}
     </div>
