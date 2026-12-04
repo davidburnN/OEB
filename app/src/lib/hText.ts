@@ -4,7 +4,7 @@ export function parseHText(text: string): string[] {
   if (!trimmed) return []
   if (trimmed === '無' || trimmed.toUpperCase() === 'NONE') return ['無']
   return trimmed
-    .split(/[;；,，|／/]+/)
+    .split(/[;；,，|]+|[/／](?=\s*(?:H\d{3}|NONE\b|NA\b|無))/i)
     .map((s) => s.trim().replace(/\s+/g, ' '))
     .filter(Boolean)
     .map((s) => {

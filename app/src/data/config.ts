@@ -8,6 +8,7 @@ import {
 } from './defaults'
 import { isAppLanguage } from '../i18n/messages'
 import { isTier1MappingValid } from './tier1Criteria'
+import { normalizeHKey } from '../engine/tier1'
 
 const STORAGE_KEY = 'oeb.runtime-config.v1'
 
@@ -56,17 +57,27 @@ export function validateConfigBundle(input: unknown): { ok: true; value: ConfigB
     return { ok: false, error: 'data.pelTwCasList 必須是陣列' }
   }
 
+  const mappingKeys = new Set<string>()
   for (const [i, row] of data.tier1Mapping.entries()) {
     if (!row || typeof row !== 'object') {
       return { ok: false, error: `tier1Mapping[${i}] 格式錯誤` }
     }
     const r = row as unknown as Record<string, unknown>
-    if (typeof r.h_code !== 'string' || typeof r.ghs_category !== 'string' || typeof r.health_endpoint !== 'string') {
+    if (typeof r.h_code !== 'string' || typeof r.ghs_category !== 'string' ||
+        typeof r.health_endpoint !== 'string' || !r.health_endpoint.trim()) {
       return { ok: false, error: `tier1Mapping[${i}] 缺少必要字串欄位` }
     }
     if (!isTier1MappingValid(row)) {
       return { ok: false, error: `tier1Mapping[${i}] (${r.h_code}) 的 GHS 類別或分級不符合 NIOSH Table 2-1` }
     }
+    if (r.notes !== undefined && typeof r.notes !== 'string') {
+      return { ok: false, error: `tier1Mapping[${i}].notes 必須為字串` }
+    }
+    const key = normalizeHKey(r.h_code)
+    if (mappingKeys.has(key)) {
+      return { ok: false, error: `tier1Mapping[${i}] (${r.h_code}) 與其他 H 選項重複` }
+    }
+    mappingKeys.add(key)
   }
 
   if (!data.excludedHCodes.every((c) => typeof c === 'string')) {

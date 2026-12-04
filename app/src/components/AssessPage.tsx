@@ -150,7 +150,7 @@ export function AssessPage({ config }: Props) {
           item_no: parts[0] ?? '',
           substance_name: parts[1] ?? '',
           cas_rn: parts[2] ?? '',
-          h_statements: parseHText(parts[3] ?? ''),
+          h_statements: parseHText(parts.slice(3).join('|')),
         }),
       )
     }

@@ -229,7 +229,7 @@ export function SettingsPage({ config, onChange }: Props) {
       ghs_category: row.ghs_category,
       health_endpoint: row.health_endpoint,
       assigned_band: row.assigned_band,
-      notes: row.notes ?? '',
+      notes: typeof row.notes === 'string' ? row.notes : '',
     })
     setEditingMappingIndex(index)
     setTab('mapping')

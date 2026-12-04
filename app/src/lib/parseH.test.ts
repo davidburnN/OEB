@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { parseHText } from './hText'
 
 describe('parseHText', () => {
+  it('preserves a GHS category slash and splits a slash between H-codes', () => {
+    expect(parseHText('H317 1/1A / H314／H332')).toEqual(['H317 1/1A', 'H314', 'H332'])
+  })
+
   it('parses semicolon lists like Excel', () => {
     expect(parseHText('H312;H332;H303')).toEqual(['H312', 'H332', 'H303'])
   })
