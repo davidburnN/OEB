@@ -711,6 +711,7 @@ table.data th {
   margin-top: 12px;
 }
 .batch-mobile-label { display: none; }
+.batch-required-mark { margin-inline-start: 0.25em; color: var(--danger); font-weight: 700; }
 .batch-table .h-multi-trigger span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .batch-results .result-row { cursor: pointer; }
 .batch-result-summary p { margin: 4px 0 0; }

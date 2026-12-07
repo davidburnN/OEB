@@ -274,6 +274,7 @@ function BatchAssessment({ config, onExit }: Props & {
   }
 
   const filledCount = rows.filter(isRowTouched).length
+  const requiredMark = <span className="batch-required-mark" aria-hidden="true">*</span>
   const practiceRow = rows[0]
   const checkedOel = practiceRow.oel_check === 'none_found'
   const selectedHazard = practiceRow.physical_form === 'vapor' &&
@@ -318,8 +319,8 @@ function BatchAssessment({ config, onExit }: Props & {
               <thead role="rowgroup">
                 <tr role="row">
                   <th role="columnheader" className="batch-col-item">{t(lang, 'assess.itemNo')}</th>
-                  <th role="columnheader">{t(lang, 'assess.name')}</th>
-                  <th role="columnheader" className="batch-col-cas">{t(lang, 'assess.cas')}</th>
+                  <th role="columnheader">{t(lang, 'assess.name')}{requiredMark}</th>
+                  <th role="columnheader" className="batch-col-cas">{t(lang, 'assess.cas')}{requiredMark}</th>
                   <th role="columnheader" className="batch-col-oel">OEL</th>
                   <th role="columnheader" className="batch-col-form">{t(lang, 'assess.form')}</th>
                   <th role="columnheader" className="batch-col-h">{t(lang, 'assess.hMulti')}</th>
@@ -341,7 +342,7 @@ function BatchAssessment({ config, onExit }: Props & {
                       />
                     </td>
                     <td role="cell" className="batch-field-name">
-                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.name')}</span>
+                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.name')}{requiredMark}</span>
                       <input
                         type="text"
                         value={row.substance_name}
@@ -349,17 +350,19 @@ function BatchAssessment({ config, onExit }: Props & {
                         onChange={(e) => updateRow(row.id, { substance_name: e.target.value })}
                         placeholder={t(lang, 'assess.namePh')}
                         aria-label={`${t(lang, 'assess.name')} ${idx + 1}`}
+                        aria-required={!practice}
                         autoComplete="off"
                       />
                     </td>
                     <td role="cell" className="batch-field-cas">
-                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.cas')}</span>
+                      <span className="batch-mobile-label" aria-hidden="true">{t(lang, 'assess.cas')}{requiredMark}</span>
                       <input
                         type="text"
                         value={row.cas_rn}
                         readOnly={practice}
                         onChange={(e) => updateRow(row.id, { cas_rn: e.target.value })}
                         aria-label={`${t(lang, 'assess.cas')} ${idx + 1}`}
+                        aria-required={!practice}
                         autoComplete="off"
                       />
                     </td>

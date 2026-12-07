@@ -222,7 +222,7 @@ const zh: Record<MessageKey, string> = {
   'lang.label': '語言',
   'assess.title': '批次評估',
   'assess.lede':
-    '條列輸入多筆化學品，一次全部計算。項次可留空，評估時自動遞增編號。H statement 依目前設定檔列出（含等級細項）；選「無」表示沒有危害。',
+    '條列輸入多筆化學品，一次全部計算。紅色星號（*）代表必填，請填寫化學品名稱與 CAS NO.。項次可留空，評估時自動編號。H statement 選項依目前設定檔列出，含 GHS 類別細項。沒有危害聲明時選「無」。',
   'assess.itemNo': '項次（選填）',
   'assess.itemNoOptional': '項次',
   'assess.auto': '自動',
@@ -442,7 +442,7 @@ const en: Record<MessageKey, string> = {
   'lang.label': 'Language',
   'assess.title': 'Batch assessment',
   'assess.lede':
-    'Enter one or more chemicals in rows and evaluate all at once. Item no. is optional and auto-numbered when blank. H statements come from the active config (including category variants). Choose “None” if there is no hazard statement.',
+    'Enter one or more chemicals and assess them together. A red asterisk (*) marks a required field. Enter the chemical name and CAS number. Item numbers are generated when left blank. H statement options come from the active configuration and include category variants. Choose “None” if there is no hazard statement.',
   'assess.itemNo': 'Item no. (optional)',
   'assess.itemNoOptional': 'Item no.',
   'assess.auto': 'Auto',
