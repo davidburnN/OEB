@@ -1,7 +1,7 @@
 # OEB 職業暴露分級工具 — 需求與架構說明
 
 > **用途**：本文件供專案溝通、需求對齊與開發實作之用。  
-> **版本**：v0.4 · 2026-07-29  
+> **文件更新**：2026-12-07 · 對應 `main` 的 `0c9725d`  
 > **參考**：NIOSH *Occupational Exposure Banding Process for Chemical Risk Management*（[CDC/NIOSH 2019-132](https://www.cdc.gov/niosh/docs/2019-132/default.html)）
 
 ---
@@ -30,9 +30,9 @@
 | 項目 | 決議 |
 |------|------|
 | 主要使用者 | **職安衛主管** 與 **現場人員** |
-| 使用情境 | **即時單筆評估** 與 **PDF 報告** |
-| 介面語言 | **繁中為主**，關鍵術語提供 **英／德對照**（配合 GESTIS） |
-| 使用裝置 | **現場平板** 為主要考量（字級、觸控友善） |
+| 使用情境 | **批次條列評估**、**即時計算** 與 **PDF 報告下載** |
+| 介面語言 | **繁體中文／英文**，語言偏好保存在瀏覽器 |
+| 使用裝置 | **現場平板／手機／桌面**（響應式） |
 | 視覺風格 | 簡潔流暢、適合成人閱讀；偏好 **大地色系** |
 
 ---
@@ -126,45 +126,52 @@ flowchart TD
 
 ## 3. Tier I 計算規則（對應 Excel 邏輯）
 
-以下為 MVP 必須實作之決策樹，順序與 Excel 巨集一致：
+目前引擎保留 Excel 原有法定 PEL 優先順序，並納入使用者回報的 OEL 查核結果：
 
 ```
 1. 若 CAS NO. 存在於「有容許濃度之 CAS 清單」（對應 Excel Sheet 5）
    → 結果：「請參考：勞工作業場所容許暴露標準」（可點擊開啟官網）
 
-2. 若未輸入 H statement
+2. 若已查到其他適用 OEL
+   → 顯示 OEL 參考結果，供使用者依所記錄的來源或限值查核。
+
+3. 若未輸入 H statement
    → 結果：「缺少 H statement，無法進行 OEB 推估」
 
-3. 若 H statement 為「無」
+4. 若 H statement 為「無」
    → 結果：「不適用 OEB Tier I 分類模型」
    → 同時顯示：「或請查詢德國 GESTIS 資料庫」（可點擊開啟）
 
-4. 若已輸入 H statement（且非「無」）
+5. 若已輸入 H statement（且非「無」）
    → 依 H-code 對照「CodeGHS 映射表」（對應 Excel Sheet 4）
    → 套用「OEB Tier I 區分標準」（對應 Excel Sheet 3）
    → 多終點取最嚴苛 Band（E > D > C）
-   → 同時顯示：「或請查詢德國 GESTIS 資料庫」（可點擊開啟）
+   → 列出未映射 H-code、排除項目及各終點分級
+   → 依物理型態顯示區間。OEL 尚未查核時標示為暫定分級
 ```
 
 **引擎虛擬碼**
 
 ```
-輸入: { cas_rn, h_statements[] }
+輸入: { cas_rn, oel_check, physical_form, h_statements[] }
 
 1. if cas_rn in pel_tw_cas_list:
      return PEL_TW_REFERENCE + link
 
-2. if h_statements is empty:
+2. if oel_check == "found":
+     return OEL_REFERENCE
+
+3. if h_statements is empty:
      return MISSING_H_STATEMENT
 
-3. if h_statements == ["無"]:
+4. if h_statements == ["無"]:
      return NOT_APPLICABLE_TIER1 + gestis_link
 
-4. codes = filter_excluded(h_statements)
-   bands = map_to_bands(codes)          // Sheet 4 → Sheet 3
+5. codes = filter_excluded(h_statements)
+   bands = map_to_valid_tier1_bands(codes)
    if bands empty → NO_BAND / NEED_GESTIS
-   final_band = max_severity(bands)     // E > D > C > B > A
-   return { final_band, breakdown[], excluded[], gestis_link }
+   final_band = max_severity(bands)     // E > D > C
+   return { final_band, range, breakdown[], excluded[], unmapped[], tier2_guidance }
 ```
 
 ---
@@ -175,28 +182,34 @@ flowchart TD
 
 | # | 欄位 | 必填 | 說明 |
 |---|------|------|------|
-| 1 | 項次 | ✓ | 使用者自訂編號 |
-| 2 | 化學品名稱（中／英） | ✓ | 可合併或分欄顯示 |
-| 3 | CAS NO. | ✓ | 用於 PEL 清單比對 |
+| 1 | 項次 | 選填 | 留空時評估會自動遞增（1、2、3…） |
+| 2 | 化學品名稱 | ✓ | 可填寫中文或英文名稱 |
+| 3 | CAS NO. | ✓ | 用於台灣 PEL 清單比對 |
+| 4 | OEL 與資料來源 | 選填 | 點 CAS 旁的 OEL 狀態，記錄查核結果、來源或限值，以及 SDS 版本或 GHS 來源 |
+| 5 | 物理型態 | 選填 | 選擇粉塵／微粒或氣體／蒸氣。未指定時顯示兩種參考區間 |
+| 6 | H statement | 視情境 | 多選，支援「無」及設定檔中的類別細項，例如 `H317 1B（皮膚）` |
 
 ### 4.2 操作步驟
 
-1. 填寫物質基本資料（§4.1）
-2. 以 **選單** 選取 H statement（可多選；含「無」選項）
-3. 執行 Tier I 計算
-4. 顯示該化學品計算結果；可匯出 **PDF 報告**
+化學品名稱與 CAS NO. 為必填，桌面表頭與手機欄位都以紅色星號標示。
 
-### 4.3 MVP 功能邊界（已確認）
+1. 在電腦的批次表格或手機的逐筆卡片輸入化學品。可新增／刪除項目、貼上清單或載入測試案例。
+2. 查核 OEL，選擇物理型態與 H statement。選「無」會標示為不適用 Tier I。
+3. 按 **全部評估**，現有輸入會重新計算並取代上一輪結果。
+4. 點化學品名稱展開細節，查看終點、未判定項目、資料來源和後續指引，或下載單筆／整批 PDF。
+
+### 4.3 功能邊界（已確認）
 
 | 項目 | 決議 |
 |------|------|
-| 範圍 | **僅 Tier I**（不預留 Tier II 入口） |
-| 登入／協作 | **不需要**（無帳號、無專案／廠區、無多人協作、無歷史紀錄） |
-| PEL 查詢 | **引導開啟官網 + 手動確認**（非自動爬蟲） |
-| 匯出 | **PDF 報告** |
-| 設定檔 | **支援匯入/匯出 JSON**（手動選檔） |
-| 平台 | Web 為主（GitHub Pages）；響應式設計支援桌面與平板 |
+| 範圍 | **Tier I 批次計算**與 **Tier II 使用說明及範例**。Tier II 評估可使用 NIOSH 官方 e-Tool |
+| 登入／協作 | **不需要**（無帳號、無專案／廠區、無多人協作、無歷史雲端同步） |
+| PEL 查詢 | CAS 在本機清單內 → 優先提示法定 PEL；並可開法規官網 |
+| 匯出 | **PDF 直接下載**；設定檔 **`.oeb.json` 匯出** |
+| 設定檔 | **匯入／匯出** + **畫面內 CRUD**（映射、排除碼、PEL CAS、版本） |
+| 平台 | Web（GitHub Pages）；響應式桌面／平板／手機 |
 | 離線 | **核心計算可離線**；外部連結需網路 |
+| Know-how | 完整 H→Band 表 **不進公開 git／不塞進公開站 JS**；以本機設定檔管理 |
 
 ---
 
@@ -207,109 +220,156 @@ flowchart TD
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                        Presentation                         │
-│  評估表單 │ H-code 選單 │ 結果頁 │ 方法說明 │ 設定（範例）      │
+│  評估（批次）│ Tier I 說明 │ Tier II 說明 │ 設定（CRUD／檔案） │
 └────────────────────────────┬────────────────────────────────┘
                              │
 ┌────────────────────────────▼────────────────────────────────┐
 │                     Application / Workflow                  │
-│  PEL CAS 比對 │ Tier I 引擎 │ 排除規則 │ 最嚴苛合併 │ PDF 匯出 │
+│  PEL CAS 比對 │ Tier I 引擎 │ 排除規則 │ 最嚴苛合併 │ PDF 下載 │
 └────────────────────────────┬────────────────────────────────┘
                              │
 ┌────────────────────────────▼────────────────────────────────┐
 │                          Domain Data                          │
-│  pel-tw-cas.json │ tier1-mapping.json │ excluded-h-codes.json │
+│  公開精簡內建 │ localStorage │ 匯入 .oeb.json（完整規則）      │
 └────────────────────────────┬────────────────────────────────┘
                              │
 ┌────────────────────────────▼────────────────────────────────┐
 │                    Integration (optional)                   │
-│  法規官網深連結 │ GESTIS 深連結 │ 本機快取 / Service Worker    │
+│  法規官網深連結 │ GESTIS 深連結 │ 本機設定檔（不進公開 git）  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### 5.2 主要畫面（MVP）
+### 5.2 主要畫面
 
 | # | 畫面 | 功能 |
 |---|------|------|
-| 1 | **評估表單** | 項次、化學品名稱、CAS、H statement 選單 |
-| 2 | **結果頁** | 最終結果、依終點拆解、排除項、外部連結、PDF 匯出 |
-| 3 | **方法說明** | Tier I 限制、排除清單、資料來源、免責聲明 |
+| 1 | **評估** | 批次表格／手機卡片，含 OEL 查核、物理型態、H 多選、結果與 PDF |
+| 2 | **Tier I 使用說明** | 決策順序、限制、排除清單、資料來源、免責、設定檔說明 |
+| 3 | **Tier II 使用說明及範例** | 九項健康終點、EDS／TDS 判讀與 Benzo(k)fluoranthene 案例 |
+| 4 | **設定** | 設定檔 CRUD／匯入匯出／大字級 |
 
 ### 5.3 技術棧（已決議）
 
 | 項目 | 選擇 |
 |------|------|
-| 前端 | **Web 單頁應用**（React 或 Vue，實作時定案） |
-| 部署 | **GitHub Pages**（公開靜態站） |
-| 資料 | **內建 JSON 設定檔**；離線可算 Tier I |
+| 前端 | **Vite + React + TypeScript**（`app/`） |
+| 部署 | **GitHub Pages**（Actions 建置 `app/dist`） |
+| 資料 | 公開 **精簡示範映射**；完整規則靠 **`.oeb.json` 匯入** 或 UI CRUD |
 | PEL／GESTIS | 深連結；不作後端爬蟲 |
-| 離線 | Service Worker 或純靜態快取（實作時評估） |
+| PDF | 本機產生後 **直接下載**（`jspdf` + `html2canvas`） |
 
-**設定檔策略**：repo 內放 **範例設定檔**（可為實際檔之一部分）；完整映射表等敏感或客製資料列入 `.gitignore`，由部署方自行替換。
+**設定檔策略**：公開 repo 只放範例與精簡預設；完整映射放 `data/private/` 或任意本機 `*.oeb.json`（已 `.gitignore`），**勿 commit 到公開 git**。
 
 ---
 
-## 6. 設定檔匯入／匯出（單一 HTML）
+## 6. 設定檔與本機資料管理
 
-### 6.1 設定資料分層（建議）
+### 6.1 設定資料分層
 
-為兼顧單一 HTML 的可攜性與維護性，設定分為 3 層：
-
-1. **內建預設（App Default）**：寫在程式內，保證離線可用。
-2. **使用者偏好（User Settings）**：語言、字級、單位、顯示選項等，預設存於 `localStorage`。
-3. **業務規則資料（Policy/Data Pack）**：`tier1-mapping`、`excluded-h-codes`、`pel-tw-cas`，可由 JSON 檔匯入覆蓋。
+1. **內建預設（公開精簡）**：保證未匯入時仍可示範／跑 §9.1 相關案例。  
+2. **localStorage**：匯入或於 UI 編輯後寫入本機瀏覽器。  
+3. **`.oeb.json` 設定包**：完整組織規則（H→Band、排除碼、PEL CAS）最高優先。
 
 ### 6.2 設定檔格式（Schema v1）
 
-建議使用單一 JSON 容器（例如副檔名 `.oeb.json`）：
+副檔名建議 `.oeb.json`。`h_code` 為 **選單上完整標籤**（可含細項，例如 `H317 1B（皮膚）`）：
 
 ```json
 {
   "schemaVersion": "1.0",
   "type": "oeb-config-bundle",
   "appVersionMin": "0.1.0",
-  "exportedAt": "2026-07-28T14:00:00Z",
+  "exportedAt": "2026-08-01T00:00:00Z",
   "settings": {
     "language": "zh-TW",
-    "unit": "ppm"
+    "unit": "both",
+    "largeText": false
   },
   "policy": {
-    "mappingVersion": "2026-07-28",
-    "excludedCodesVersion": "2026-07-28",
-    "pelTwCasVersion": "2026-07-28"
+    "mappingVersion": "org-…",
+    "excludedCodesVersion": "…",
+    "pelTwCasVersion": "…"
   },
   "data": {
-    "tier1Mapping": [],
-    "excludedHCodes": [],
-    "pelTwCasList": []
+    "tier1Mapping": [
+      {
+        "h_code": "H317 1B（皮膚）",
+        "ghs_category": "Skin Sens. 1B",
+        "health_endpoint": "皮膚致敏",
+        "assigned_band": "C"
+      }
+    ],
+    "excludedHCodes": ["H303"],
+    "pelTwCasList": ["50-00-0", "64-19-7"]
   }
 }
 ```
 
-### 6.3 載入優先順序（避免衝突）
+公開範例：`data/oeb-config.example.oeb.json`  
+完整本機檔建議放：`data/private/`（已 gitignore；預設檔名可為 `oeb-config.full.oeb.json`）
 
-1. 先載入 **內建預設**
-2. 再套用 **localStorage 使用者偏好**
-3. 最後套用 **手動匯入設定檔**（最高優先）
+### 6.3 載入優先順序
 
-若匯入檔驗證失敗，必須保留前一版可用設定，不中斷主流程。
+1. 內建公開精簡預設  
+2. localStorage 快取  
+3. 手動匯入／UI 編輯結果（最高優先）  
 
-### 6.4 設定流程（手機／電腦共用）
+匯入會驗證 NIOSH Table 2-1 的 H-code、GHS 類別與 C／D／E 分級。類別會改變分級時，H 選項必須註明類別。正規化後重複的 H 選項及非文字備註會回報錯誤，驗證失敗時保留現有設定。
 
-1. 首次開啟：使用內建預設，立即可計算 Tier I。
-2. 需要客製資料：由「設定」頁點選 **匯入設定檔**，選擇 `.json/.oeb.json`。
-3. 系統驗證：檢查 `schemaVersion`、必要欄位、資料型別、陣列結構。
-4. 驗證通過：套用設定並寫入本機快取（`localStorage`）；提示版本與匯入時間。
-5. 日常備份：由「設定」頁點選 **匯出設定檔**，下載當前有效設定。
-6. 異常回復：提供 **恢復預設** 按鈕，清除本機覆蓋設定並回到內建預設。
+### 6.4 設定頁功能（給使用者）
 
-### 6.5 UI 與行為需求（MVP）
+| 分頁 | 可做什麼 |
+|------|----------|
+| **H→Band 映射** | 新增／搜尋／編輯／刪除對照列。健康終點可從下拉選單挑選標準項目或輸入自訂文字 |
+| **排除碼** | 新增／編輯／刪除自訂排除碼 |
+| **PEL CAS** | CAS 清單新增／編輯／刪除 |
+| **版本資訊** | 編輯 `mappingVersion` 等標籤 |
+| **匯入／匯出** | 匯入 `.oeb.json`、匯出備份、恢復內建預設、大字級開關 |
 
-- 設定頁需顯示：目前 `schemaVersion`、`mappingVersion`、最後匯入時間。
-- 匯入前顯示覆蓋提示（目前版本 vs 新版本）。
-- 匯入失敗時顯示可讀錯誤（缺欄位、格式錯誤、版本不相容）。
-- 匯出檔名建議：`oeb-config-YYYYMMDD-HHmm.oeb.json`。
-- 不支援自動遠端抓檔；採手動匯入，符合離線與法遵需求。
+### 6.5 建議使用流程
 
+1. 公開站首次開啟：可用精簡示範。  
+2. 正式使用：至 **設定 → 匯入／匯出**，匯入組織完整 `.oeb.json`（或於映射／排除分頁自行 CRUD）。  
+3. 日常：於 **設定** 維護資料後，用 **匯出** 備份（檔名如 `oeb-config-YYYYMMDD-HHmm.oeb.json`）。  
+4. 換裝置：帶走該檔重新匯入即可。  
+
+### 6.6 為何不全放公開站
+
+完整 H→Band 為組織 know-how。若寫進公開前端原始碼，會跟著 GitHub Pages 的 JS **公開**。因此：
+
+- 公開 repo：**範例 + 精簡預設**  
+- 完整表：**本機檔 + 匯入** 或 UI 建檔後本機匯出備份  
+
+---
+
+## 6A. 目前功能一覽
+
+以下對應目前 `app/` 實作，方便現場與維運對齊：
+
+### 評估
+
+- 批次條列：多筆化學品一次評估；可新增列、刪列、貼上清單、載入測試案例  
+- 項次選填、自動編號  
+- H 多選：晶片式點選（已選以背景色區分）；支援設定檔中的等級細項  
+- 台灣 PEL CAS 清單優先，其次採用使用者記錄的適用 OEL，再進入 Tier I。
+- 使用物理型態選擇對應濃度區間。OEL 尚未查核時，分級標示為暫定。
+- 結果列出未判定 H-code，展開可查看終點、排除項、OEL 與 GHS 資料來源。C／D 或無法分級時提供 Tier II 指引，E 級可結束分級。
+- 單筆與整批 PDF 可直接下載，包含查核資訊、結果與後續指引。多頁報告會在文字行之間分頁，放得進單頁的表格列會保留完整。
+
+### 說明與導覽
+
+- 電腦版直接顯示 **評估**、**Tier I 使用說明**、**Tier II 使用說明及範例**與**設定**。手機版透過「☰ 選單」切換，選完自動收合。
+- 評估頁與設定頁的「新手教學」位於語言切換旁。評估教學用虛構資料帶你完成四步，設定教學用獨立資料介紹五個分頁。退出後會回到正式表單或設定。
+- Tier II 頁面說明九項健康終點、EDS／TDS、30 分門檻與 E 級例外，並列出案例的 TDS 45 分及整體 Band E。
+
+### 設定與離線
+
+- 設定 CRUD 見 §6.4  
+- 核心計算可離線；字型若無網路則回退系統字型  
+
+### 開發指令
+
+見 §15。
 ---
 
 ## 7. 網路與外部依賴
@@ -321,13 +381,13 @@ flowchart TD
 | 開啟法規／GESTIS 連結 | **是** | 新分頁開啟官網 |
 | 軟體更新 | **是**（若從 GitHub 拉版） | 亦可手動替換 JSON |
 
-### 6.1 外部資料整合策略
+### 7.1 外部資料整合策略
 
 | 來源 | 挑戰 | 採用策略 |
 |------|------|----------|
 | law.moj.gov.tw | 無公開 API | 內建 CAS 清單 + 官網深連結；**不提供定期 CSV 更新** |
 | GESTIS | 網頁查詢 | 深連結 + 使用者手動查詢 |
-| NIOSH Table 2-1 | 原文可能修訂 | **映射表固定不更新**；文件僅附參考 URL |
+| NIOSH 2019-132 Table 2-1 | H-code 類別可能影響分級 | 以報告作為 Tier I 驗證依據，從設定檔管理實際映射 |
 
 ---
 
@@ -337,15 +397,20 @@ flowchart TD
 
 | 欄位 | 類型 | 說明 |
 |------|------|------|
-| item_no | string | 項次（必填） |
+| item_no | string | 項次（輸入可留空並自動編號） |
 | substance_name | string | 化學品名稱中／英（必填） |
 | cas_rn | string | CAS NO.（必填） |
 | h_statements | string[] | H-code 選單值；空或 `["無"]` 有特殊結果 |
-| result_type | enum | `pel_reference` / `missing_h` / `not_applicable` / `band` |
-| tier1_band | Band? | C 或 E（Tier I 可分配者） |
-| band_display | string? | 如「E級: 粒狀物 ≤ 0.01 mg/m³…」 |
+| physical_form | enum? | `particulate` / `vapor` |
+| oel_check | enum? | `unchecked` / `none_found` / `found` |
+| oel_source、ghs_source | string? | OEL 查核來源或限值、SDS 版本或 GHS 來源 |
+| result_type | enum | `pel_reference` / `oel_reference` / `missing_h` / `not_applicable` / `band` / `no_band` |
+| tier1_band | Band? | C、D 或 E |
+| band_display | string? | 依物理型態顯示濃度區間 |
 | endpoint_breakdown | EndpointResult[] | 各終點映射 |
-| excluded_codes | string[] | 排除原因 |
+| excluded_codes | { code, reason }[] | 排除的代碼及原因 |
+| unmapped_codes | string[]? | 未能納入判定的代碼 |
+| tier2_guidance、recommend_tier2 | string?、boolean? | 下一步指引及是否建議進入 Tier II |
 | created_at | datetime | 評估時間 |
 
 ### 8.2 設定檔結構
@@ -361,7 +426,7 @@ flowchart TD
 
 ## 9. 測試案例與驗收標準
 
-### 8.1 回歸測試案例
+### 9.1 回歸測試案例
 
 以下案例為 **驗收基準**（原始 Excel 不提供，以此為準）：
 
@@ -381,7 +446,7 @@ flowchart TD
 | C0012 | 二甲苯 | 1330-20-7 | H303;H304;H315;H319;H373 | 請參考：勞工作業場所容許暴露標準 | |
 | C0013 | 碳酸鈉（輕質） | 497-19-8 | H332;H303;H319 | C級：粒狀物 > 0.1 至 ≤ 1 mg/m³；氣狀物 > 1 至 ≤ 10 ppm | 或查詢德國 GESTIS 資料庫 |
 
-### 8.2 驗收標準
+### 9.2 驗收標準
 
 - §9.1 全部案例與 app 輸出 **一致**
 - 排除 H-code **不得** 參與最終 Band
@@ -397,8 +462,8 @@ flowchart TD
 |------|------|------|
 | **Phase 0** | 需求凍結、建立 JSON 設定檔、測試案例 | 本文件 v0.3 + `data/*.json` + `tests/tier1-cases.json` |
 | **Phase 1 (MVP)** | 評估表單 + Tier I 引擎 + 結果頁 + PDF + GitHub Pages | 可取代 Excel 日常篩選 |
-| **Phase 2** | 英德術語對照強化、平板 UX 優化 | 現場可用性提升 |
-| **Phase 3+** | Tier II／III、批次、SDS 解析 | **不在 MVP 範圍**；若未來有需求再規劃 |
+| **Phase 2** | 批次評估、設定管理、繁中／英文與響應式介面 | 已實作 |
+| **Phase 3+** | Tier II／III 計算、SDS 解析 | Tier II 已提供說明與範例，計算與解析留待未來規劃 |
 
 ---
 
@@ -408,7 +473,7 @@ flowchart TD
 - PEL 與 GHS 資料應由 **合格人員** 核對 SDS 與官方來源。
 - GitHub Pages 為公開站點：勿將含商業機密之完整映射表 push 至公開 repo。
 
-### 10.1 仍待確認
+### 11.1 仍待確認
 
 - [ ] 是否需要正式 **中英免責文案**？
 - [ ] 是否需 **主管機關或客戶 Logo／版本號** 置於 UI？
@@ -422,15 +487,15 @@ OEB/
 ├── README.md
 ├── .gitignore                   # 忽略實際 tier1-mapping.json、pel-tw-cas.json 等
 ├── data/
+│   ├── oeb-config.example.oeb.json # 可匯入的完整格式範例
 │   ├── tier1-mapping.example.json
 │   ├── pel-tw-cas.example.json
 │   ├── excluded-h-codes.json
-│   ├── tier1-mapping.json       # 實際檔（gitignore）
-│   └── pel-tw-cas.json            # 實際檔（gitignore）
+│   └── private/                  # 組織本機設定（gitignore）
 ├── tests/
 │   └── tier1-cases.json           # §9.1 案例
 ├── reference/                     # NIOSH PDF 等參考（可選）
-└── app/                           # 前端原始碼（Phase 1）
+└── app/                          # 前端原始碼
 ```
 
 ---
@@ -483,6 +548,9 @@ OEB/
 | 2026-07-28 | v0.3 | 新增「設定檔匯入／匯出」章節、Schema v1 與手機/電腦共用設定流程 |
 | 2026-07-29 | v0.4 | 落地 Vite+React MVP：Tier I 引擎、評估/方法/設定頁、PDF 列印、§9.1 測試全過 |
 | 2026-07-30 | v0.4.1 | 補 GitHub Pages 啟用步驟；加入 AGENTS.md、oeb-domain rule、oeb-config-bundle skill |
+| 2026-08-01 | v0.5 | 批次評估、設定 CRUD、推疊排除碼、設定驅動映射／know-how 分離、PDF 直接下載、導覽與 GESTIS／PEL 文案 |
+| 2026-12-04 | `c495d9d` | 更新 Tier I 查核、表單與手機導覽、Tier II 說明及範例、設定驗證與 CI/CD |
+| 2026-12-07 | `0c9725d` | 新增評估與設定教學、共用健康終點下拉選單、物理型態說明、PDF 分頁修正與必填標記 |
 
 ---
 
@@ -490,17 +558,27 @@ OEB/
 
 ```bash
 cd app
-npm install
-npm run dev      # 開發
-npm test         # §9.1 回歸（目前 13/13）
+npm ci            # 依 lockfile 安裝（CI 使用 Node.js 22）
+npm run dev      # 開發（通常 http://localhost:5173）
+npm run lint     # 靜態檢查
+npm test         # 回歸測試
 npm run build    # 產出 dist（離線靜態站）
+npm run preview  # 預覽正式建置
 ```
 
 - 前端：`app/`（Vite + React + TS）
-- 範例設定檔：`data/oeb-config.example.oeb.json`（可於「設定」頁匯入）
+- 公開範例設定：`data/oeb-config.example.oeb.json`
+- 完整本機設定建議：`data/private/`（**不進 git**）
 - 測試案例：`tests/tier1-cases.json`
 
-> 內建資料以 §9.1 案例可運作為準；完整映射請之後用設定檔匯入覆蓋。
+### 使用者第一天建議路徑
+
+1. `npm run dev` 開啟應用。  
+2. **設定 → 匯入／匯出** 匯入完整 `.oeb.json`（若有），或在映射／排除分頁自行建立。  
+3. **評估** 填寫批次資料、查核 OEL 並選擇物理型態。按「全部評估」後可展開結果或下載 PDF。
+4. 離開前 **匯出設定檔** 備份。  
+
+> 未匯入完整設定時，公開站僅內建 **精簡示範映射**；正式組織規則請以設定檔或 UI 管理。
 
 ### 15.1 GitHub Pages 啟用步驟
 
@@ -511,16 +589,17 @@ npm run build    # 產出 dist（離線靜態站）
 3. 到 **Actions** 頁面，確認 workflow **Deploy GitHub Pages** 已跑過且為綠色  
    - 若還沒部署：選該 workflow → **Run workflow** → branch `main`
 4. 完成後網址形如：`https://<你的帳號>.github.io/OEB/`
-5. 之後每次 push `main`，Actions 會自動 `npm ci` → `npm test` → `npm run build` → 部署 `app/dist`
+5. 對 `main` 的 pull request 和 push 都會依序執行 `npm ci`、`npm run lint`、`npm test` 和 `npm run build`。只有 `main` 的 push 或手動執行通過檢查後才上傳並部署 `app/dist`。
 
 若部署失敗，常見原因：
 - Pages Source 仍是 branch root
 - 第一次需批准 `github-pages` environment（Settings → Environments）
-- Actions 被關掉或 workflow 權限不足
+- Actions 被關掉或 workflow 權限不足  
+
+**注意**：公開 Pages 站 **不會** 自動帶上你的 `data/private` 完整設定；使用者需自行匯入，或你們另以安全管道分發 `.oeb.json`。
 
 ## 16. 下一步
 
-1. 擴充完整 `tier1-mapping` / PEL CAS，打包成 `.oeb.json` 匯入。  
-2. 依 §15.1 啟用 GitHub Pages（Source = GitHub Actions）。  
-3. （可選）離線字型自架、Service Worker。  
-4. **補齊 §11.1**：免責文案與品牌元素（若需要）。
+1. （可選）離線字型自架、Service Worker。
+2. 依 §11.1 確認正式免責文案與品牌元素。
+3. 組織內維運可建立完整 `.oeb.json` 的私下發行與更新流程。
