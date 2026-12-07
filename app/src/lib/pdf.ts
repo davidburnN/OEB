@@ -2,6 +2,7 @@ import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
 import type { AssessmentInput, AssessmentResult } from '../types'
 import { GESTIS_URL, NIOSH_TIER2_URL, PEL_TW_URL } from '../data/defaults'
+import { findPageBreak, type VerticalSpan } from './pdfPagination'
 
 type BatchItem = { input: AssessmentInput; result: AssessmentResult }
 
@@ -26,7 +27,7 @@ async function downloadHtmlAsPdf(filename: string, bodyHtml: string): Promise<vo
   host.style.cssText =
     'position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#2c2418;z-index:-1;'
   host.innerHTML = `
-    <div class="oeb-pdf-root" style="padding:32px;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;line-height:1.5;">
+    <div class="oeb-pdf-root" style="padding:32px;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;line-height:1.5;overflow-wrap:anywhere;">
       <h1 style="font-size:22px;margin:0 0 8px;">OEB 職業暴露分級 — Tier I 報告</h1>
       ${bodyHtml}
       <p style="color:#6b5e4c;font-size:13px;margin-top:24px;">
@@ -38,6 +39,10 @@ async function downloadHtmlAsPdf(filename: string, bodyHtml: string): Promise<vo
 
   try {
     const target = host.querySelector('.oeb-pdf-root') as HTMLElement
+    await document.fonts.ready
+    const bounds = target.getBoundingClientRect()
+    const textRects = measureTextLines(target)
+    const rowRects = Array.from(target.querySelectorAll('tr'), (row) => row.getBoundingClientRect())
     const canvas = await html2canvas(target, {
       scale: 2,
       useCORS: true,
@@ -53,15 +58,32 @@ async function downloadHtmlAsPdf(filename: string, bodyHtml: string): Promise<vo
     const usableHeight = pageHeight - margin * 2
 
     const imgWidth = usableWidth
-    const pageCanvasHeight = (usableHeight * canvas.width) / imgWidth
+    const pageCanvasHeight = Math.floor((usableHeight * canvas.width) / imgWidth)
+    const scale = canvas.width / bounds.width
+    const toSpan = (rect: DOMRect): VerticalSpan => ({
+      top: Math.floor((rect.top - bounds.top) * scale - 2),
+      bottom: Math.ceil((rect.bottom - bounds.top) * scale + 2),
+    })
+    const textSpans = textRects.map(toSpan).sort((a, b) => a.top - b.top)
+    const protectedSpans = [
+      ...textSpans,
+      ...rowRects.map(toSpan).filter((span) => span.bottom - span.top < pageCanvasHeight),
+    ].sort((a, b) => a.top - b.top)
 
     let rendered = 0
     let pageIndex = 0
     while (rendered < canvas.height) {
-      const sliceHeight = Math.min(pageCanvasHeight, canvas.height - rendered)
+      const limit = Math.min(rendered + pageCanvasHeight, canvas.height)
+      let end = limit
+      if (limit < canvas.height) {
+        end = findPageBreak(rendered, limit, protectedSpans)
+        if (end === rendered) end = findPageBreak(rendered, limit, textSpans)
+        if (end === rendered) end = limit
+      }
+      const sliceHeight = end - rendered
       const pageCanvas = document.createElement('canvas')
       pageCanvas.width = canvas.width
-      pageCanvas.height = Math.max(1, Math.floor(sliceHeight))
+      pageCanvas.height = sliceHeight
       const ctx = pageCanvas.getContext('2d')
       if (!ctx) throw new Error('無法建立 PDF 畫布')
       ctx.fillStyle = '#ffffff'
@@ -83,7 +105,7 @@ async function downloadHtmlAsPdf(filename: string, bodyHtml: string): Promise<vo
       if (pageIndex > 0) pdf.addPage()
       pdf.addImage(pageData, 'JPEG', margin, margin, imgWidth, sliceMm)
 
-      rendered += sliceHeight
+      rendered = end
       pageIndex += 1
     }
 
@@ -91,6 +113,18 @@ async function downloadHtmlAsPdf(filename: string, bodyHtml: string): Promise<vo
   } finally {
     host.remove()
   }
+}
+
+function measureTextLines(target: HTMLElement): DOMRect[] {
+  const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  const lines: DOMRect[] = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue
+    range.selectNodeContents(node)
+    lines.push(...Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0))
+  }
+  return lines
 }
 
 function singleSection(input: AssessmentInput, result: AssessmentResult, index?: number): string {
