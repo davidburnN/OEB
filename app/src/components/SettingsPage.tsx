@@ -28,7 +28,9 @@ const tutorialTabs: SettingsTab[] = ['mapping', 'excluded', 'pel', 'meta', 'file
 
 const BANDS: Band[] = ['C', 'D', 'E']
 
-/** Autocomplete hints for mapping health_endpoint (UI only; stored as free text). */
+const CUSTOM_ENDPOINT = '__custom_endpoint__'
+
+/** Standard choices for health_endpoint, which is stored as text. */
 const ENDPOINT_SUGGESTIONS: Record<AppLanguage, string[]> = {
   'zh-TW': [
     '致癌性',
@@ -92,6 +94,7 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
   const [message, setMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null)
 
   const [mappingForm, setMappingForm] = useState<Tier1MappingRow>(emptyMappingForm)
+  const [customEndpoint, setCustomEndpoint] = useState(false)
   const [editingMappingIndex, setEditingMappingIndex] = useState<number | null>(null)
   const [mappingFilter, setMappingFilter] = useState('')
 
@@ -107,17 +110,6 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
     if (!practice) saveRuntimeConfig(stamped)
     onChange(stamped)
     setMessage({ type: 'ok', text: okText })
-  }
-
-  function setLanguage(nextLang: AppLanguage) {
-    if (practice) return
-    const next: RuntimeConfig = {
-      ...config,
-      settings: { ...config.settings, language: nextLang },
-    }
-    saveRuntimeConfig(next)
-    onChange(next)
-    setMessage({ type: 'ok', text: t(nextLang, 'settings.langSaved') })
   }
 
   function exportConfig() {
@@ -248,12 +240,14 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
         : t(lang, 'settings.mappingUpdated'),
     )
     setMappingForm(emptyMappingForm)
+    setCustomEndpoint(false)
     setEditingMappingIndex(null)
   }
 
   function editMapping(index: number) {
     const row = config.data.tier1Mapping[index]
     if (!row) return
+    setCustomEndpoint(false)
     setMappingForm({
       h_code: row.h_code,
       ghs_category: row.ghs_category,
@@ -277,6 +271,7 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
     if (editingMappingIndex === index) {
       setEditingMappingIndex(null)
       setMappingForm(emptyMappingForm)
+      setCustomEndpoint(false)
     } else if (editingMappingIndex !== null && index < editingMappingIndex) {
       setEditingMappingIndex(editingMappingIndex - 1)
     }
@@ -370,6 +365,12 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
   }
 
   const tutorialStep = tutorialTabs.indexOf(tab)
+  const endpoints = ENDPOINT_SUGGESTIONS[lang]
+  const isCustomEndpoint = customEndpoint ||
+    (!!mappingForm.health_endpoint && !endpoints.includes(mappingForm.health_endpoint))
+  const endpointSelection = isCustomEndpoint
+    ? [CUSTOM_ENDPOINT]
+    : mappingForm.health_endpoint ? [mappingForm.health_endpoint] : []
 
   return (
     <div data-tutorial-step={practice ? tutorialStep : undefined}>
@@ -429,27 +430,6 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
 
       {tab === 'files' ? (
         <div className="settings-section">
-          <div className="field-block" style={{ marginBottom: 16 }}>
-            <div className="field-label">{t(lang, 'lang.label')}</div>
-            <div className="lang-switch" role="group" aria-label={t(lang, 'lang.label')}>
-              <button
-                type="button"
-                className={lang === 'zh-TW' ? 'active' : ''}
-                disabled={practice}
-                onClick={() => setLanguage('zh-TW')}
-              >
-                {t(lang, 'lang.zh')}
-              </button>
-              <button
-                type="button"
-                className={lang === 'en' ? 'active' : ''}
-                disabled={practice}
-                onClick={() => setLanguage('en')}
-              >
-                {t(lang, 'lang.en')}
-              </button>
-            </div>
-          </div>
           <div className="actions">
             <button type="button" className="btn btn-primary" disabled={practice} onClick={() => fileRef.current?.click()}>
               {t(lang, 'settings.import')}
@@ -487,7 +467,7 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
                 ? t(lang, 'settings.addMapping')
                 : t(lang, 'settings.editMapping', { n: String(editingMappingIndex + 1) })}
             </h3>
-            <div className="grid two">
+            <div className="grid two mapping-fields">
               <label className="field">
                 {t(lang, 'settings.hOption')}
                 <input
@@ -516,18 +496,36 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
                   autoComplete="off"
                 />
               </label>
-              <label className="field">
-                {t(lang, 'settings.healthEndpoint')}
-                <input
-                  list="endpoint-suggestions"
-                  value={mappingForm.health_endpoint}
-                  onChange={(e) =>
-                    setMappingForm({ ...mappingForm, health_endpoint: e.target.value })
-                  }
-                  placeholder={t(lang, 'settings.healthEndpointPh')}
-                  autoComplete="off"
+              <div className="field">
+                <span>{t(lang, 'settings.healthEndpoint')}</span>
+                <HMultiSelect
+                  single
+                  ariaLabel={t(lang, 'settings.healthEndpoint')}
+                  pickPlaceholder={t(lang, 'settings.chooseEndpoint')}
+                  options={[...endpoints, CUSTOM_ENDPOINT]}
+                  optionLabels={{ [CUSTOM_ENDPOINT]: t(lang, 'settings.customEndpoint') }}
+                  value={endpointSelection}
+                  onChange={([endpoint]) => {
+                    const custom = endpoint === CUSTOM_ENDPOINT
+                    setCustomEndpoint(custom)
+                    setMappingForm({
+                      ...mappingForm,
+                      health_endpoint: custom ? (isCustomEndpoint ? mappingForm.health_endpoint : '') : endpoint,
+                    })
+                  }}
                 />
-              </label>
+              </div>
+              {isCustomEndpoint && (
+                <label className="field" style={{ gridColumn: '1 / -1' }}>
+                  {t(lang, 'settings.customEndpoint')}
+                  <input
+                    value={mappingForm.health_endpoint}
+                    onChange={(e) => setMappingForm({ ...mappingForm, health_endpoint: e.target.value })}
+                    placeholder={t(lang, 'settings.healthEndpointPh')}
+                    autoComplete="off"
+                  />
+                </label>
+              )}
               <label className="field" style={{ gridColumn: '1 / -1' }}>
                 {t(lang, 'settings.notes')}
                 <input
@@ -537,11 +535,6 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
                 />
               </label>
             </div>
-            <datalist id="endpoint-suggestions">
-              {ENDPOINT_SUGGESTIONS[lang].map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
             <div className="actions">
               <button type="submit" className="btn btn-primary">
                 {editingMappingIndex == null ? t(lang, 'add') : t(lang, 'save')}
@@ -553,6 +546,7 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
                   onClick={() => {
                     setEditingMappingIndex(null)
                     setMappingForm(emptyMappingForm)
+                    setCustomEndpoint(false)
                   }}
                 >
                   {t(lang, 'settings.cancelEdit')}

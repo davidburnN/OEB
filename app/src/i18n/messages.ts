@@ -57,6 +57,11 @@ export type MessageKey =
   | 'method.order2'
   | 'method.order3'
   | 'method.order4'
+  | 'method.physicalForm'
+  | 'method.physicalFormBody'
+  | 'method.physicalFormParticulate'
+  | 'method.physicalFormVapor'
+  | 'method.physicalFormUnknown'
   | 'method.limits'
   | 'method.limit1'
   | 'method.limit2'
@@ -111,7 +116,6 @@ export type MessageKey =
   | 'settings.importFail'
   | 'settings.importJsonFail'
   | 'settings.restored'
-  | 'settings.langSaved'
   | 'settings.largeOnOk'
   | 'settings.largeOffOk'
   | 'settings.loadOrder'
@@ -123,6 +127,8 @@ export type MessageKey =
   | 'settings.ghsPh'
   | 'settings.healthEndpoint'
   | 'settings.healthEndpointPh'
+  | 'settings.chooseEndpoint'
+  | 'settings.customEndpoint'
   | 'settings.notes'
   | 'settings.cancelEdit'
   | 'settings.searchMapping'
@@ -264,6 +270,11 @@ const zh: Record<MessageKey, string> = {
   'method.order2': '未輸入 H statement → 無法推估',
   'method.order3': 'H statement 為「無」→ 不適用 Tier I',
   'method.order4': '其餘 → 排除低關聯危害後，取最嚴苛 Band（E > D > C）',
+  'method.physicalForm': '如何選擇物理型態',
+  'method.physicalFormBody': '依物質在實際作業中進入空氣的型態選擇。可參考 SDS，並確認操作條件下會產生粉塵、微粒、氣體或蒸氣。物理型態決定顯示的濃度區間與單位，Band 仍由 H statement 判定。',
+  'method.physicalFormParticulate': '粉塵／微粒以 mg/m³ 表示。例如作業會產生粉塵時，C 級對應 > 0.1 至 ≤ 1 mg/m³。',
+  'method.physicalFormVapor': '氣體／蒸氣以 ppm 表示。例如液體揮發造成蒸氣暴露時，C 級對應 > 1 至 ≤ 10 ppm。',
+  'method.physicalFormUnknown': '型態尚未確認時可選「未指定」。結果與 PDF 會並列兩種參考區間，使用前請依作業情境確認適用區間。',
   'method.limits': 'Tier I 限制',
   'method.limit1': '可能高估危害；無法分配 A／B 級',
   'method.limit2': '無可用 GHS／H-statement 時無法完成 Tier I',
@@ -322,7 +333,6 @@ const zh: Record<MessageKey, string> = {
   'settings.importFail': '匯入失敗',
   'settings.importJsonFail': '匯入失敗：JSON 格式錯誤',
   'settings.restored': '已恢復內建預設',
-  'settings.langSaved': '語言已更新',
   'settings.largeOnOk': '已開啟大字級',
   'settings.largeOffOk': '已關閉大字級',
   'settings.loadOrder':
@@ -335,6 +345,8 @@ const zh: Record<MessageKey, string> = {
   'settings.ghsPh': '例如 Skin Sens. 1B',
   'settings.healthEndpoint': '健康終點',
   'settings.healthEndpointPh': '例如 皮膚致敏',
+  'settings.chooseEndpoint': '選擇健康終點',
+  'settings.customEndpoint': '自訂健康終點',
   'settings.notes': '備註（選填）',
   'settings.cancelEdit': '取消編輯',
   'settings.searchMapping': '搜尋映射',
@@ -478,6 +490,11 @@ const en: Record<MessageKey, string> = {
   'method.order2': 'No H statement → cannot estimate',
   'method.order3': 'H statement is “None” → Tier I not applicable',
   'method.order4': 'Otherwise → exclude low-relevance hazards, then take the most severe band (E > D > C)',
+  'method.physicalForm': 'Choosing the physical form',
+  'method.physicalFormBody': 'Choose the form in which the substance enters the air during the task. Review the SDS and actual operating conditions. The physical form determines the displayed concentration range and units. The H statements determine the band.',
+  'method.physicalFormParticulate': 'Dust and particulates use mg/m³. For example, band C for a dust-generating task is > 0.1 to ≤ 1 mg/m³.',
+  'method.physicalFormVapor': 'Gases and vapors use ppm. For example, band C for vapor from an evaporating liquid is > 1 to ≤ 10 ppm.',
+  'method.physicalFormUnknown': 'Choose “Unspecified” if the form is still uncertain. The result and PDF show both reference ranges. Confirm which applies to the task before using the result.',
   'method.limits': 'Tier I limitations',
   'method.limit1': 'May overestimate hazard; cannot assign bands A/B',
   'method.limit2': 'Cannot complete Tier I without usable GHS/H-statements',
@@ -536,7 +553,6 @@ const en: Record<MessageKey, string> = {
   'settings.importFail': 'Import failed',
   'settings.importJsonFail': 'Import failed: invalid JSON',
   'settings.restored': 'Built-in defaults restored',
-  'settings.langSaved': 'Language updated',
   'settings.largeOnOk': 'Large text enabled',
   'settings.largeOffOk': 'Large text disabled',
   'settings.loadOrder':
@@ -549,6 +565,8 @@ const en: Record<MessageKey, string> = {
   'settings.ghsPh': 'e.g. Skin Sens. 1B',
   'settings.healthEndpoint': 'Health endpoint',
   'settings.healthEndpointPh': 'e.g. skin sensitization',
+  'settings.chooseEndpoint': 'Select a health endpoint',
+  'settings.customEndpoint': 'Custom health endpoint',
   'settings.notes': 'Notes (optional)',
   'settings.cancelEdit': 'Cancel edit',
   'settings.searchMapping': 'Search mapping',

@@ -30,14 +30,14 @@ const copy = {
 
 const settingsSteps = {
   'zh-TW': [
-    ['維護 H-code 映射', '這裡是練習設定，修改不會寫入正式設定。可試著新增 H315、GHS 類別 2、皮膚刺激、Band C，或用搜尋找到一筆映射來編輯。'],
+    ['維護 H-code 映射', '這裡是練習設定，修改不會寫入正式設定。可試著新增 H315、GHS 類別 2、健康終點「皮膚腐蝕／刺激」、Band C，或搜尋並編輯既有映射。'],
     ['維護排除碼', '找到 H304，試著開啟編輯或在練習清單刪除它。正式使用時，引擎會略過排除清單中的 H-code。'],
     ['維護台灣 PEL CAS', '可在練習清單新增或編輯 CAS。正式評估命中此清單時，會先提示查閱台灣法定 PEL。'],
     ['查看版本資訊', '映射、排除碼與 PEL 清單各有版本，可用來辨識組織發行的設定。試著在練習中調整版本標籤。'],
     ['匯入與匯出', '回到正式設定頁後，可匯入組織的 .oeb.json，或匯出目前設定作備份。完成教學會丟棄本次練習變更。'],
   ],
   en: [
-    ['Manage H-code mappings', 'Changes here are for practice and will not affect your settings. Try adding H315, GHS category 2, skin irritation, band C, or find and edit an existing mapping.'],
+    ['Manage H-code mappings', 'Changes here are for practice and will not affect your settings. Try adding H315, GHS category 2, endpoint “Skin corrosion/irritation”, and band C, or find and edit an existing mapping.'],
     ['Manage excluded codes', 'Find H304 and try editing or removing it from the practice list. In an assessment the engine skips H-codes on the exclusion list.'],
     ['Manage Taiwan PEL CAS numbers', 'Try adding or editing a CAS number in the practice list. A match in a real assessment directs users to the Taiwan PEL first.'],
     ['Review version information', 'Mapping, exclusion, and PEL lists have separate versions so you can identify an organization’s configuration release. Try editing a practice version label.'],

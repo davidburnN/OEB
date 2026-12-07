@@ -20,6 +20,14 @@ export function MethodPage({ lang }: Props) {
         <li>{t(lang, 'method.order4')}</li>
       </ol>
 
+      <h3>{t(lang, 'method.physicalForm')}</h3>
+      <p>{t(lang, 'method.physicalFormBody')}</p>
+      <ul className="method-list">
+        <li>{t(lang, 'method.physicalFormParticulate')}</li>
+        <li>{t(lang, 'method.physicalFormVapor')}</li>
+      </ul>
+      <p>{t(lang, 'method.physicalFormUnknown')}</p>
+
       <h3>{t(lang, 'method.limits')}</h3>
       <ul className="method-list">
         <li>{t(lang, 'method.limit1')}</li>

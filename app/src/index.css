@@ -373,7 +373,8 @@ a { color: var(--clay); }
   .grid.two { grid-template-columns: 1fr 1fr; }
 }
 
-label.field {
+label.field,
+.mapping-fields > .field {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -442,6 +443,17 @@ input:read-only {
 .crud-form input[type="text"],
 .crud-form select {
   background: #fff;
+}
+
+.mapping-fields :is(input, .h-multi-trigger) {
+  height: max(44px, calc(1lh + 24px));
+}
+
+.mapping-fields .h-multi-trigger > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hcode-box {
