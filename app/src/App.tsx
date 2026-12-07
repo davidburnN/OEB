@@ -11,7 +11,9 @@ import { t } from './i18n/messages'
 export default function App() {
   const [view, setView] = useState<AppView>('assess')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [tutorialOpen, setTutorialOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
+  const tutorialButton = useRef<HTMLButtonElement>(null)
   const [config, setConfig] = useState<RuntimeConfig>(() => loadRuntimeConfig())
 
   const lang: AppLanguage = config.settings.language === 'en' ? 'en' : 'zh-TW'
@@ -28,6 +30,11 @@ export default function App() {
     }
     saveRuntimeConfig(next)
     setConfig(next)
+  }
+
+  function closeTutorial() {
+    setTutorialOpen(false)
+    tutorialButton.current?.focus({ preventScroll: true })
   }
 
   const nav: Array<{ id: AppView; label: string }> = [
@@ -52,21 +59,37 @@ export default function App() {
             menuButton.current?.focus({ preventScroll: true })
           }}
         >
-          <div className="lang-switch" role="group" aria-label={t(lang, 'lang.label')}>
-            <button
-              type="button"
-              className={lang === 'zh-TW' ? 'active' : ''}
-              onClick={() => setLanguage('zh-TW')}
-            >
-              {t(lang, 'lang.zh')}
-            </button>
-            <button
-              type="button"
-              className={lang === 'en' ? 'active' : ''}
-              onClick={() => setLanguage('en')}
-            >
-              {t(lang, 'lang.en')}
-            </button>
+          <div className="header-tools">
+            <div className="lang-switch" role="group" aria-label={t(lang, 'lang.label')}>
+              <button
+                type="button"
+                className={lang === 'zh-TW' ? 'active' : ''}
+                onClick={() => setLanguage('zh-TW')}
+              >
+                {t(lang, 'lang.zh')}
+              </button>
+              <button
+                type="button"
+                className={lang === 'en' ? 'active' : ''}
+                onClick={() => setLanguage('en')}
+              >
+                {t(lang, 'lang.en')}
+              </button>
+            </div>
+            {(view === 'assess' || view === 'settings') && (
+              <button
+                type="button"
+                ref={tutorialButton}
+                className="tutorial-toggle"
+                aria-pressed={tutorialOpen}
+                onClick={() => {
+                  setMenuOpen(false)
+                  setTutorialOpen((open) => !open)
+                }}
+              >
+                {t(lang, 'assess.tutorial')}
+              </button>
+            )}
           </div>
           <button
             type="button"
@@ -86,6 +109,7 @@ export default function App() {
                 type="button"
                 className={view === item.id ? 'active' : ''}
                 onClick={() => {
+                  if (item.id !== view) setTutorialOpen(false)
                   setView(item.id)
                   if (menuOpen) menuButton.current?.focus({ preventScroll: true })
                   setMenuOpen(false)
@@ -100,11 +124,11 @@ export default function App() {
         </div>
       </header>
 
-      {view === 'assess' ? <AssessPage config={config} /> : null}
+      {view === 'assess' ? <AssessPage config={config} onExit={tutorialOpen ? closeTutorial : undefined} /> : null}
       {view === 'method' ? <MethodPage lang={lang} /> : null}
       {view === 'tier2' ? <Tier2GuidePage lang={lang} /> : null}
       {view === 'settings' ? (
-        <SettingsPage config={config} onChange={setConfig} />
+        <SettingsPage config={config} onChange={setConfig} onExit={tutorialOpen ? closeTutorial : undefined} />
       ) : null}
     </div>
   )

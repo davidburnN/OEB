@@ -15,13 +15,16 @@ import { normalizeCas, normalizeHKey } from '../engine/tier1'
 import type { AppLanguage } from '../i18n/messages'
 import { t } from '../i18n/messages'
 import { HMultiSelect } from './HMultiSelect'
+import { TutorialPanel } from './TutorialPanel'
 
 interface Props {
   config: RuntimeConfig
   onChange: (next: RuntimeConfig) => void
+  onExit?: () => void
 }
 
 type SettingsTab = 'files' | 'mapping' | 'excluded' | 'pel' | 'meta'
+const tutorialTabs: SettingsTab[] = ['mapping', 'excluded', 'pel', 'meta', 'files']
 
 const BANDS: Band[] = ['C', 'D', 'E']
 
@@ -59,8 +62,31 @@ const emptyMappingForm: Tier1MappingRow = {
   notes: '',
 }
 
-export function SettingsPage({ config, onChange }: Props) {
+export function SettingsPage({ config, onChange, onExit }: Props) {
+  return (
+    <>
+      <div hidden={!!onExit}>
+        <SettingsEditor config={config} onChange={onChange} />
+      </div>
+      {onExit && <SettingsPractice language={config.settings.language} onExit={onExit} />}
+    </>
+  )
+}
+
+function SettingsPractice({ language, onExit }: { language: AppLanguage; onExit: () => void }) {
+  const [config, setConfig] = useState(createBuiltinConfig)
+  return (
+    <SettingsEditor
+      config={{ ...config, settings: { ...config.settings, language } }}
+      onChange={setConfig}
+      onExit={onExit}
+    />
+  )
+}
+
+function SettingsEditor({ config, onChange, onExit }: Props) {
   const lang: AppLanguage = config.settings.language === 'en' ? 'en' : 'zh-TW'
+  const practice = !!onExit
   const fileRef = useRef<HTMLInputElement>(null)
   const [tab, setTab] = useState<SettingsTab>('mapping')
   const [message, setMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null)
@@ -78,12 +104,13 @@ export function SettingsPage({ config, onChange }: Props) {
       source: 'imported',
       importedAt: next.importedAt ?? new Date().toISOString(),
     }
-    saveRuntimeConfig(stamped)
+    if (!practice) saveRuntimeConfig(stamped)
     onChange(stamped)
     setMessage({ type: 'ok', text: okText })
   }
 
   function setLanguage(nextLang: AppLanguage) {
+    if (practice) return
     const next: RuntimeConfig = {
       ...config,
       settings: { ...config.settings, language: nextLang },
@@ -94,12 +121,14 @@ export function SettingsPage({ config, onChange }: Props) {
   }
 
   function exportConfig() {
+    if (practice) return
     const bundle = toExportBundle(config)
     downloadJson(formatExportFilename(), bundle)
     setMessage({ type: 'ok', text: t(lang, 'settings.exported') })
   }
 
   async function importFile(file: File) {
+    if (practice) return
     try {
       const text = await file.text()
       const parsed = JSON.parse(text) as unknown
@@ -148,7 +177,7 @@ export function SettingsPage({ config, onChange }: Props) {
   function restoreDefault() {
     const ok = window.confirm(t(lang, 'settings.confirmRestore'))
     if (!ok) return
-    clearRuntimeConfig()
+    if (!practice) clearRuntimeConfig()
     const next = createBuiltinConfig()
     onChange(next)
     setEditingMappingIndex(null)
@@ -333,7 +362,28 @@ export function SettingsPage({ config, onChange }: Props) {
     { id: 'files', label: t(lang, 'settings.tab.files') },
   ]
 
+  function selectTab(nextTab: SettingsTab) {
+    setTab(nextTab)
+    setEditingStringIndex(null)
+    setStringDraft('')
+    setMessage(null)
+  }
+
+  const tutorialStep = tutorialTabs.indexOf(tab)
+
   return (
+    <div data-tutorial-step={practice ? tutorialStep : undefined}>
+      {onExit && (
+        <TutorialPanel
+          lang={lang}
+          kind="settings"
+          step={tutorialStep}
+          ready
+          onBack={() => selectTab(tutorialTabs[tutorialStep - 1])}
+          onNext={tab === 'files' ? onExit : () => selectTab(tutorialTabs[tutorialStep + 1])}
+          onExit={onExit}
+        />
+      )}
     <section className="panel">
       <h2>{t(lang, 'settings.title')}</h2>
       <p className="lede">{t(lang, 'settings.lede')}</p>
@@ -368,12 +418,7 @@ export function SettingsPage({ config, onChange }: Props) {
             role="tab"
             aria-selected={tab === item.id}
             className={tab === item.id ? 'active' : ''}
-            onClick={() => {
-              setTab(item.id)
-              setEditingStringIndex(null)
-              setStringDraft('')
-              setMessage(null)
-            }}
+            onClick={() => selectTab(item.id)}
           >
             {item.label}
           </button>
@@ -390,6 +435,7 @@ export function SettingsPage({ config, onChange }: Props) {
               <button
                 type="button"
                 className={lang === 'zh-TW' ? 'active' : ''}
+                disabled={practice}
                 onClick={() => setLanguage('zh-TW')}
               >
                 {t(lang, 'lang.zh')}
@@ -397,6 +443,7 @@ export function SettingsPage({ config, onChange }: Props) {
               <button
                 type="button"
                 className={lang === 'en' ? 'active' : ''}
+                disabled={practice}
                 onClick={() => setLanguage('en')}
               >
                 {t(lang, 'lang.en')}
@@ -404,10 +451,10 @@ export function SettingsPage({ config, onChange }: Props) {
             </div>
           </div>
           <div className="actions">
-            <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()}>
+            <button type="button" className="btn btn-primary" disabled={practice} onClick={() => fileRef.current?.click()}>
               {t(lang, 'settings.import')}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={exportConfig}>
+            <button type="button" className="btn btn-secondary" disabled={practice} onClick={exportConfig}>
               {t(lang, 'settings.export')}
             </button>
             <button type="button" className="btn btn-danger" onClick={restoreDefault}>
@@ -672,6 +719,7 @@ export function SettingsPage({ config, onChange }: Props) {
         </div>
       ) : null}
     </section>
+    </div>
   )
 }
 

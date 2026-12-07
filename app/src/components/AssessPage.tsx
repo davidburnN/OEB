@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, Fragment } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, Fragment } from 'react'
 import type { AssessmentInput, AssessmentResult, OelCheck, PhysicalForm, RuntimeConfig } from '../types'
-import { GESTIS_URL, NIOSH_TIER2_URL, PEL_TW_URL, listSelectableHCodes } from '../data/defaults'
+import { DEFAULT_POLICY_DATA, GESTIS_URL, NIOSH_TIER2_URL, PEL_TW_URL, listSelectableHCodes } from '../data/defaults'
 import { evaluateTier1 } from '../engine/tier1'
 import { printAssessmentReport, printBatchReport } from '../lib/pdf'
 import { parseHText } from '../lib/hText'
@@ -8,6 +8,7 @@ import sampleCases from '../fixtures/tier1-cases.json'
 import type { AppLanguage } from '../i18n/messages'
 import { t } from '../i18n/messages'
 import { HMultiSelect } from './HMultiSelect'
+import { TutorialPanel } from './TutorialPanel'
 
 interface Props {
   config: RuntimeConfig
@@ -84,9 +85,29 @@ function displayHCodes(codes: string[], lang: AppLanguage): string {
   return codes.map((c) => (c === '無' ? t(lang, 'assess.hNone') : c)).join('; ')
 }
 
-export function AssessPage({ config }: Props) {
+export function AssessPage({ config, onExit }: Props & { onExit?: () => void }) {
+  return (
+    <>
+      <div hidden={!!onExit}>
+        <BatchAssessment config={config} />
+      </div>
+      {onExit && <BatchAssessment config={config} onExit={onExit} />}
+    </>
+  )
+}
+
+function BatchAssessment({ config, onExit }: Props & {
+  onExit?: () => void
+}) {
   const lang: AppLanguage = config.settings.language === 'en' ? 'en' : 'zh-TW'
-  const [rows, setRows] = useState<RowDraft[]>(() => [newRow(), newRow(), newRow()])
+  const practice = !!onExit
+  const data = practice ? DEFAULT_POLICY_DATA : config.data
+  const [rows, setRows] = useState<RowDraft[]>(() => practice
+    ? [newRow({ substance_name: t(lang, 'assess.practiceSubstance'), cas_rn: '0000-00-0' })]
+    : [newRow(), newRow(), newRow()])
+  const [tutorialStep, setTutorialStep] = useState(0)
+  const tutorialRoot = useRef<HTMLDivElement>(null)
+  const id = useId()
   const [outcomes, setOutcomes] = useState<RowOutcome[] | null>(null)
   const [assessmentRun, setAssessmentRun] = useState(0)
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -99,17 +120,32 @@ export function AssessPage({ config }: Props) {
   const sourceRow = rows.find((row) => row.id === sourceRowId)
 
   useEffect(() => {
+    if (!practice) return
+    const target = [
+      '.batch-field-name',
+      '.batch-field-oel',
+      '.batch-field-form',
+      outcomes ? '.batch-result-toggle' : '.batch-form [type="submit"]',
+    ][tutorialStep]
+    tutorialRoot.current?.querySelector(target)?.scrollIntoView({ block: 'center' })
+  }, [practice, tutorialStep, outcomes])
+
+  useEffect(() => {
     const dialog = sourceDialog.current
     if (sourceRowId && dialog && !dialog.open) dialog.showModal()
   }, [sourceRowId])
 
   const hOptions = useMemo(
-    () => listSelectableHCodes(config.data.tier1Mapping, config.data.excludedHCodes),
-    [config],
+    () => listSelectableHCodes(data.tier1Mapping, data.excludedHCodes),
+    [data],
   )
 
   function updateRow(id: string, patch: Partial<RowDraft>) {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+    if (practice && outcomes) {
+      setOutcomes(null)
+      setExpandedId(null)
+    }
   }
 
   function addRow() {
@@ -172,6 +208,7 @@ export function AssessPage({ config }: Props) {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
+    if (practice && !practiceCanAssess) return
     setError('')
     setOutcomes(null)
     setExpandedId(null)
@@ -209,7 +246,7 @@ export function AssessPage({ config }: Props) {
         })
         continue
       }
-      next.push({ input, result: evaluateTier1(input, config.data, lang) })
+      next.push({ input, result: evaluateTier1(input, data, lang) })
     }
 
     setOutcomes(next)
@@ -237,6 +274,17 @@ export function AssessPage({ config }: Props) {
   }
 
   const filledCount = rows.filter(isRowTouched).length
+  const practiceRow = rows[0]
+  const checkedOel = practiceRow.oel_check === 'none_found'
+  const selectedHazard = practiceRow.physical_form === 'vapor' &&
+    practiceRow.h_statements.length === 1 && practiceRow.h_statements[0] === 'H332'
+  const practiceCanAssess = tutorialStep === 3 && checkedOel && selectedHazard
+  const tutorialReady = [
+    true,
+    checkedOel,
+    checkedOel && selectedHazard,
+    outcomes?.[0]?.result.tier1_band === 'C' && expandedId !== null,
+  ][tutorialStep] === true
   const formLabels = {
     unspecified: t(lang, 'assess.formUnknown'),
     particulate: t(lang, 'assess.particulate'),
@@ -249,7 +297,17 @@ export function AssessPage({ config }: Props) {
   }
 
   return (
-    <>
+    <div ref={tutorialRoot} data-tutorial-step={practice ? tutorialStep : undefined}>
+      {onExit && (
+        <TutorialPanel
+          lang={lang}
+          step={tutorialStep}
+          ready={tutorialReady}
+          onBack={() => setTutorialStep((step) => step - 1)}
+          onNext={tutorialStep === 3 ? onExit : () => setTutorialStep((step) => step + 1)}
+          onExit={onExit}
+        />
+      )}
       <section className="panel">
         <h2>{t(lang, 'assess.title')}</h2>
         <p className="lede">{t(lang, 'assess.lede')}</p>
@@ -287,6 +345,7 @@ export function AssessPage({ config }: Props) {
                       <input
                         type="text"
                         value={row.substance_name}
+                        readOnly={practice}
                         onChange={(e) => updateRow(row.id, { substance_name: e.target.value })}
                         placeholder={t(lang, 'assess.namePh')}
                         aria-label={`${t(lang, 'assess.name')} ${idx + 1}`}
@@ -298,6 +357,7 @@ export function AssessPage({ config }: Props) {
                       <input
                         type="text"
                         value={row.cas_rn}
+                        readOnly={practice}
                         onChange={(e) => updateRow(row.id, { cas_rn: e.target.value })}
                         aria-label={`${t(lang, 'assess.cas')} ${idx + 1}`}
                         autoComplete="off"
@@ -361,28 +421,28 @@ export function AssessPage({ config }: Props) {
           {error ? <div className="toast error">{error}</div> : null}
 
           <div className="actions">
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary" disabled={practice && !practiceCanAssess}>
               {t(lang, 'assess.run')}（{filledCount}）
             </button>
-            <button type="button" className="btn btn-secondary" onClick={addRow}>
+            {!practice && <button type="button" className="btn btn-secondary" onClick={addRow}>
               {t(lang, 'assess.addRow')}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setPasteOpen((v) => !v)}>
+            </button>}
+            {!practice && <button type="button" className="btn btn-secondary" onClick={() => setPasteOpen((v) => !v)}>
               {pasteOpen ? t(lang, 'assess.pasteClose') : t(lang, 'assess.paste')}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={loadSamples}>
+            </button>}
+            {!practice && <button type="button" className="btn btn-secondary" onClick={loadSamples}>
               {t(lang, 'assess.loadSamples')}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={reset}>
+            </button>}
+            {!practice && <button type="button" className="btn btn-secondary" onClick={reset}>
               {t(lang, 'assess.clear')}
-            </button>
+            </button>}
           </div>
         </form>
 
         <dialog
           ref={sourceDialog}
           className="batch-source-dialog"
-          aria-labelledby="batch-source-title"
+          aria-labelledby={`${id}-source-title`}
           onClose={() => setSourceRowId(null)}
           onClick={(e) => {
             const dialog = e.currentTarget
@@ -396,7 +456,7 @@ export function AssessPage({ config }: Props) {
         >
           {sourceRow && (
             <>
-              <h3 id="batch-source-title">{t(lang, 'assess.sources')}</h3>
+              <h3 id={`${id}-source-title`}>{t(lang, 'assess.sources')}</h3>
               {sourceRow.substance_name && <p>{sourceRow.substance_name}</p>}
               <div className="batch-source-fields">
                 <div>
@@ -461,7 +521,7 @@ export function AssessPage({ config }: Props) {
       </section>
 
       {outcomes ? (
-        <section className="panel" id="result-panel" key={assessmentRun}>
+        <section className="panel" id={practice ? 'tutorial-result-panel' : 'result-panel'} key={assessmentRun}>
           <h2>
             {t(lang, 'assess.results')}（{outcomes.length}）
           </h2>
@@ -494,7 +554,7 @@ export function AssessPage({ config }: Props) {
                             type="button"
                             className="batch-result-toggle"
                             aria-expanded={open}
-                            aria-controls={open ? `assessment-detail-${i}` : undefined}
+                            aria-controls={open ? `${id}-detail-${i}` : undefined}
                             onClick={(e) => {
                               e.stopPropagation()
                               setExpandedId(open ? null : key)
@@ -523,7 +583,7 @@ export function AssessPage({ config }: Props) {
                         </td>
                       </tr>
                       {open ? (
-                        <tr role="row" className="detail-row" id={`assessment-detail-${i}`}>
+                        <tr role="row" className="detail-row" id={`${id}-detail-${i}`}>
                           <td role="cell" colSpan={5}>
                             {o.result.band_display ? <p>{o.result.band_display}</p> : null}
                             <p>{t(lang, 'assess.oelCheck')} · {
@@ -597,7 +657,7 @@ export function AssessPage({ config }: Props) {
                                 </li>
                               ) : null}
                             </ul>
-                            <div className="actions">
+                            {!practice && <div className="actions">
                               <button
                                 type="button"
                                 className="btn btn-secondary"
@@ -609,7 +669,7 @@ export function AssessPage({ config }: Props) {
                               >
                                 {pdfBusy ? t(lang, 'assess.pdfBusy') : t(lang, 'assess.pdfOne')}
                               </button>
-                            </div>
+                            </div>}
                           </td>
                         </tr>
                       ) : null}
@@ -620,7 +680,7 @@ export function AssessPage({ config }: Props) {
             </table>
           </div>
 
-          <div className="actions">
+          {!practice && <div className="actions">
             <button
               type="button"
               className="btn btn-primary"
@@ -629,10 +689,10 @@ export function AssessPage({ config }: Props) {
             >
               {pdfBusy ? t(lang, 'assess.pdfBusy') : t(lang, 'assess.pdfAll')}
             </button>
-          </div>
-          <p className="footer-note">{t(lang, 'assess.pdfNote')}</p>
+          </div>}
+          {!practice && <p className="footer-note">{t(lang, 'assess.pdfNote')}</p>}
         </section>
       ) : null}
-    </>
+    </div>
   )
 }

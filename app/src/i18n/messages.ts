@@ -173,6 +173,8 @@ export type MessageKey =
   | 'engine.excludeSeriesEnv'
   | 'engine.excludeList'
   | 'assess.form'
+  | 'assess.tutorial'
+  | 'assess.practiceSubstance'
   | 'assess.sources'
   | 'assess.oelCheck'
   | 'assess.oel.unchecked'
@@ -384,6 +386,8 @@ const zh: Record<MessageKey, string> = {
   'engine.excludeSeriesEnv': '環境危害（H400 系列）',
   'engine.excludeList': '與職業暴露關聯性低（排除清單）',
   'assess.form': '物理型態',
+  'assess.tutorial': '新手教學',
+  'assess.practiceSubstance': '練習用化學品',
   'assess.sources': 'OEL 查核與資料來源',
   'assess.oelCheck': 'OEL 查核',
   'assess.oel.unchecked': 'OEL 尚未查核',
@@ -598,6 +602,8 @@ const en: Record<MessageKey, string> = {
   'engine.excludeSeriesEnv': 'Environmental hazards (H400 series)',
   'engine.excludeList': 'Low occupational relevance (exclusion list)',
   'assess.form': 'Physical form',
+  'assess.tutorial': 'Getting started',
+  'assess.practiceSubstance': 'Practice substance',
   'assess.sources': 'OEL check and sources',
   'assess.oelCheck': 'OEL check',
   'assess.oel.unchecked': 'OEL not checked',
