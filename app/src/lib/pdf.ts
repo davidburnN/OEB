@@ -27,7 +27,7 @@ async function downloadHtmlAsPdf(filename: string, bodyHtml: string): Promise<vo
   host.style.cssText =
     'position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#2c2418;z-index:-1;'
   host.innerHTML = `
-    <div class="oeb-pdf-root" style="padding:32px;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;line-height:1.5;overflow-wrap:anywhere;">
+    <div class="oeb-pdf-root" style="padding:32px;font-family:'Noto Sans TC','Microsoft JhengHei','PingFang TC',system-ui,sans-serif;line-height:1.5;overflow-wrap:anywhere;">
       <h1 style="font-size:22px;margin:0 0 8px;">OEB 職業暴露分級 — Tier I 報告</h1>
       ${bodyHtml}
       <p style="color:#6b5e4c;font-size:13px;margin-top:24px;">

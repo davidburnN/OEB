@@ -5,6 +5,7 @@ import { AssessPage } from './components/AssessPage'
 import { MethodPage } from './components/MethodPage'
 import { Tier2GuidePage } from './components/Tier2GuidePage'
 import { SettingsPage } from './components/SettingsPage'
+import { OfflineStatus } from './components/OfflineStatus'
 import type { AppLanguage } from './i18n/messages'
 import { t } from './i18n/messages'
 
@@ -123,6 +124,8 @@ export default function App() {
           </nav>
         </div>
       </header>
+
+      <OfflineStatus lang={lang} />
 
       {view === 'assess' ? <AssessPage config={config} onExit={tutorialOpen ? closeTutorial : undefined} /> : null}
       {view === 'method' ? <MethodPage lang={lang} /> : null}

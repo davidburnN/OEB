@@ -114,6 +114,16 @@ a { color: var(--clay); }
   color: var(--paper);
 }
 
+.offline-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .lang-switch {
   display: inline-flex;
   gap: 0;
