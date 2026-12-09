@@ -6,6 +6,7 @@ import { MethodPage } from './components/MethodPage'
 import { Tier2GuidePage } from './components/Tier2GuidePage'
 import { SettingsPage } from './components/SettingsPage'
 import { OfflineStatus } from './components/OfflineStatus'
+import { BackToTop } from './components/BackToTop'
 import type { AppLanguage } from './i18n/messages'
 import { t } from './i18n/messages'
 
@@ -47,7 +48,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
+      <header className="topbar" tabIndex={-1}>
         <div className="brand">
           <div className="brand-mark">OEB</div>
           <div className="brand-sub">{t(lang, 'brandSub')}</div>
@@ -77,32 +78,34 @@ export default function App() {
                 {t(lang, 'lang.en')}
               </button>
             </div>
-            {(view === 'assess' || view === 'settings') && (
+            <div className="header-actions">
+              {(view === 'assess' || view === 'settings') && (
+                <button
+                  type="button"
+                  ref={tutorialButton}
+                  className="tutorial-toggle"
+                  aria-pressed={tutorialOpen}
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setTutorialOpen((open) => !open)
+                  }}
+                >
+                  {t(lang, 'assess.tutorial')}
+                </button>
+              )}
               <button
                 type="button"
-                ref={tutorialButton}
-                className="tutorial-toggle"
-                aria-pressed={tutorialOpen}
-                onClick={() => {
-                  setMenuOpen(false)
-                  setTutorialOpen((open) => !open)
-                }}
+                className="nav-toggle"
+                ref={menuButton}
+                aria-expanded={menuOpen}
+                aria-controls="main-nav"
+                onClick={() => setMenuOpen((open) => !open)}
               >
-                {t(lang, 'assess.tutorial')}
+                <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+                {t(lang, 'nav.menu')}
               </button>
-            )}
+            </div>
           </div>
-          <button
-            type="button"
-            className="nav-toggle"
-            ref={menuButton}
-            aria-expanded={menuOpen}
-            aria-controls="main-nav"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
-            {t(lang, 'nav.menu')}
-          </button>
           <nav id="main-nav" className={menuOpen ? 'nav is-open' : 'nav'} aria-label={lang === 'en' ? 'Main' : '主導覽'}>
             {nav.map((item) => (
               <button
@@ -133,6 +136,7 @@ export default function App() {
       {view === 'settings' ? (
         <SettingsPage config={config} onChange={setConfig} onExit={tutorialOpen ? closeTutorial : undefined} />
       ) : null}
+      <BackToTop lang={lang} />
     </div>
   )
 }

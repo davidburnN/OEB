@@ -566,31 +566,31 @@ function SettingsEditor({ config, onChange, onExit }: Props) {
           </label>
 
           <div className="table-scroll" style={{ marginTop: 12 }}>
-            <table className="data crud-table">
-              <thead>
-                <tr>
-                  <th>{t(lang, 'settings.colH')}</th>
-                  <th>Band</th>
-                  <th>GHS</th>
-                  <th>{t(lang, 'settings.colEndpoint')}</th>
-                  <th />
+            <table className="data crud-table mapping-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">{t(lang, 'settings.colH')}</th>
+                  <th role="columnheader">Band</th>
+                  <th role="columnheader">GHS</th>
+                  <th role="columnheader">{t(lang, 'settings.colEndpoint')}</th>
+                  <th role="columnheader" />
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {filteredMapping.length === 0 ? (
-                  <tr>
-                    <td colSpan={5}>{t(lang, 'settings.noData')}</td>
+                  <tr role="row">
+                    <td role="cell" colSpan={5}>{t(lang, 'settings.noData')}</td>
                   </tr>
                 ) : (
                   filteredMapping.map(({ row, index }) => (
-                    <tr key={`${row.h_code}-${index}`}>
-                      <td>{row.h_code}</td>
-                      <td>
+                    <tr key={`${row.h_code}-${index}`} role="row" className="mapping-data-row">
+                      <td role="cell" className="mapping-code">{row.h_code}</td>
+                      <td role="cell" className="mapping-band">
                         <span className="pill">{row.assigned_band}</span>
                       </td>
-                      <td>{row.ghs_category}</td>
-                      <td>{row.health_endpoint}</td>
-                      <td className="crud-actions">
+                      <td role="cell" className="mapping-category">{row.ghs_category}</td>
+                      <td role="cell" className="mapping-endpoint">{row.health_endpoint}</td>
+                      <td role="cell" className="crud-actions">
                         <button type="button" className="btn-link" onClick={() => editMapping(index)}>
                           {t(lang, 'edit')}
                         </button>
